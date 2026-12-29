@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { logAudit } from '@/lib/audit';
 import { createSession, setSessionCookie, verifyCsrf } from '@/lib/auth';
 import { getDb, nowIso } from '@/lib/db';
+import { lookupGeo } from '@/lib/geo';
 import { jsonFail, readJson } from '@/lib/http';
 import { evaluateSecurity, getRequestContext } from '@/lib/security';
 
@@ -33,9 +34,11 @@ export async function POST(req: Request) {
 
   const decision = evaluateSecurity(db, ctx);
   if (decision.blocked) {
+    const geo = await lookupGeo(ctx.ip);
     logAudit(db, ctx, {
       actorLabel: identifier,
       action: 'login.blocked',
+      geo,
       meta: { kind: decision.kind, ruleId: decision.ruleId, reason: decision.reason },
     });
     return jsonFail('Access blocked by security rules.', 403, { code: 'blocked' });
@@ -117,7 +120,8 @@ export async function POST(req: Request) {
     'password'
   );
   const token = createSession(db, user.id, ctx);
-  logAudit(db, ctx, { actorUserId: user.id, actorLabel: user.username, action: 'login.success', meta: { provider: 'local' } });
+  const geo = await lookupGeo(ctx.ip);
+  logAudit(db, ctx, { actorUserId: user.id, actorLabel: user.username, action: 'login.success', geo, meta: { provider: 'local' } });
 
   const mustChange = user.must_change_password === 1;
   const redirectTo = mustChange ? '/account/password?required=1' : user.role === 'CUSTOMER' ? '/' : '/admin';

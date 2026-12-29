@@ -1,0 +1,15 @@
+# কম্পিউটার শপ — cPanel Cron Jobs examples
+# cPanel → Cron Jobs → Add New Cron Job. Replace <user> with your cPanel username.
+
+# Daily database backup at 02:30 server time, keeping the last 14 files (BACKUP_KEEP).
+30 2 * * * /home/<user>/computershop/scripts/backup.sh >> /home/<user>/computershop-data/backup.log 2>&1
+
+# Hourly healthcheck (optional): writes a line only when something fails.
+0 * * * * cd /home/<user>/computershop && node scripts/healthcheck.mjs https://computershop.smartprozen.com >> /home/<user>/computershop-data/health.log 2>&1 || echo "healthcheck failed $(date -u +%FT%TZ)" >> /home/<user>/computershop-data/health.log
+
+# Notes:
+# - Make scripts executable once:  chmod +x /home/<user>/computershop/scripts/*.sh
+# - Backups go to BACKUP_DIR (default: <app>/backups). For production, set BACKUP_DIR=/home/<user>/computershop-data/backups
+#   in the Node.js App environment variables and in the cron environment if needed.
+# - The SQLite database lives in DATA_DIR (default: <app>/data). On cPanel set DATA_DIR=/home/<user>/computershop-data,
+#   outside the web root, so redeploying the app never deletes customer data.

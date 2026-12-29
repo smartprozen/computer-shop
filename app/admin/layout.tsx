@@ -16,14 +16,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const shopName = getSetting(db, 'shop_name') ?? 'কম্পিউটার শপ';
 
   const items: NavItem[] = [{ href: '/admin', label: 'ড্যাশবোর্ড', exact: true }];
+  if (hasPermission(auth.user.role, 'customers:read')) items.push({ href: '/admin/customers', label: 'গ্রাহক' });
+  if (hasPermission(auth.user.role, 'files:manage')) items.push({ href: '/admin/vault', label: 'ভল্ট' });
+  if (hasPermission(auth.user.role, 'requests:read')) items.push({ href: '/admin/requests', label: 'আবেদন' });
+  if (hasPermission(auth.user.role, 'users:manage')) items.push({ href: '/admin/users', label: 'ব্যবহারকারী' });
+  if (hasPermission(auth.user.role, 'security:manage')) items.push({ href: '/admin/security', label: 'নিরাপত্তা' });
+  if (hasPermission(auth.user.role, 'audit:read')) items.push({ href: '/admin/audit', label: 'অডিট' });
   if (hasPermission(auth.user.role, 'settings:manage')) {
-    items.push({ href: '/admin/settings/auth', label: 'গুগল লগইন সেটিংস' });
+    items.push({ href: '/admin/settings/shop', label: 'দোকান সেটিংস' });
+    items.push({ href: '/admin/settings/auth', label: 'গুগল লগইন' });
   }
+  if (hasPermission(auth.user.role, 'backup:manage')) items.push({ href: '/admin/settings/backup', label: 'ব্যাকআপ' });
 
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-6">
             <a href="/" className="bn text-lg font-bold text-teal-700">
               {shopName}
@@ -41,7 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
     </div>
   );
 }

@@ -22,3 +22,7 @@ data/*
 # logs
 *.log
 npm-debug.log*
+
+# local backups and Passenger restart folder
+backups/
+tmp/

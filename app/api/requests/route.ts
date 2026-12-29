@@ -1,10 +1,12 @@
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { logAudit } from '@/lib/audit';
-import { verifyCsrf } from '@/lib/auth';
+import { can, getAuthFromRequest, verifyCsrf } from '@/lib/auth';
+import { likePattern } from '@/lib/crm';
 import { getDb, randomToken } from '@/lib/db';
-import { jsonFail, readJson } from '@/lib/http';
+import { lookupGeo } from '@/lib/geo';
+import { jsonFail, jsonOk, readJson } from '@/lib/http';
 import { checkRateLimit, evaluateSecurity, getRequestContext } from '@/lib/security';
-import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +24,7 @@ const schema = z.object({
 const RATE_LIMIT = 5;
 const RATE_WINDOW_SECONDS = 10 * 60;
 
+/** Public request submission (rate-limited, CSRF-protected). */
 export async function POST(req: Request) {
   if (!verifyCsrf(req)) return jsonFail('CSRF check failed. Reload the page and try again.', 403);
 
@@ -30,7 +33,8 @@ export async function POST(req: Request) {
 
   const decision = evaluateSecurity(db, ctx);
   if (decision.blocked) {
-    logAudit(db, ctx, { action: 'request.blocked', meta: { kind: decision.kind, ruleId: decision.ruleId } });
+    const geo = await lookupGeo(ctx.ip);
+    logAudit(db, ctx, { action: 'request.blocked', geo, meta: { kind: decision.kind, ruleId: decision.ruleId } });
     return jsonFail('Access blocked by security rules.', 403, { code: 'blocked' });
   }
 
@@ -74,4 +78,46 @@ export async function POST(req: Request) {
     { ok: true, token, trackUrl: `/track?token=${encodeURIComponent(token)}` },
     { status: 201, headers: { 'Cache-Control': 'no-store' } }
   );
+}
+
+/** Admin list of service requests. CUSTOMER role sees only requests that match their email. */
+export async function GET(req: Request) {
+  const db = getDb();
+  const auth = getAuthFromRequest(req, db);
+  if (!auth) return jsonFail('Not signed in.', 401);
+  if (!can(auth, 'requests:read')) return jsonFail('Forbidden.', 403);
+
+  const url = new URL(req.url);
+  const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
+  const status = url.searchParams.get('status') ?? '';
+  const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 100) || 100, 1), 300);
+
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (auth.user.role === 'CUSTOMER') {
+    where.push('r.email = ? COLLATE NOCASE');
+    params.push(auth.user.email ?? '');
+  }
+  if (q) {
+    where.push(
+      "(r.name LIKE ? ESCAPE '\\' OR r.phone LIKE ? ESCAPE '\\' OR r.token LIKE ? ESCAPE '\\' OR r.message LIKE ? ESCAPE '\\')"
+    );
+    const p = likePattern(q);
+    params.push(p, p, p, p);
+  }
+  if (status && ['NEW', 'CONTACTED', 'CONVERTED', 'CLOSED'].includes(status)) {
+    where.push('r.status = ?');
+    params.push(status);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const rows = db
+    .prepare(
+      `SELECT r.*, s.name_bn AS service_bn, s.name_en AS service_en
+       FROM service_requests r LEFT JOIN services s ON s.id = r.service_id
+       ${whereSql}
+       ORDER BY r.id DESC LIMIT ?`
+    )
+    .all(...params, limit);
+
+  return jsonOk({ ok: true, requests: rows, count: rows.length });
 }

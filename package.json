@@ -11,7 +11,11 @@
     "seed": "tsx scripts/seed.ts",
     "verify:seed": "tsx scripts/verify-seed.ts",
     "smoke:auth": "tsx scripts/smoke-auth.ts",
-    "smoke:storefront": "tsx scripts/smoke-storefront.ts"
+    "smoke:storefront": "tsx scripts/smoke-storefront.ts",
+    "smoke:admin": "tsx scripts/smoke-crm-security.ts",
+    "backup": "node scripts/backup.mjs",
+    "health": "node scripts/healthcheck.mjs",
+    "cpanel:provision": "node scripts/cpanel-provision.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
