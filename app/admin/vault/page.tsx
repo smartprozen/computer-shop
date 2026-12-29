@@ -112,8 +112,9 @@ export default async function VaultPage({
         <a href="/admin/vault" className="text-sm text-slate-500 hover:underline">রিসেট</a>
       </form>
 
+      <p className="text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
               <th className="px-4 py-3 font-medium">গ্রাহক</th>
@@ -162,7 +163,7 @@ export default async function VaultPage({
             })}
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="bn px-4 py-10 text-center text-slate-500">কোনো লিংক পাওয়া যায়নি।</td>
+                <td colSpan={7} className="bn px-4 py-10 text-left text-slate-500 sm:text-center">কোনো লিংক পাওয়া যায়নি।</td>
               </tr>
             ) : null}
           </tbody>

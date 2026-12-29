@@ -31,21 +31,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-6">
-            <a href="/" className="bn text-lg font-bold text-teal-700">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex items-center justify-between gap-3 py-2.5">
+            <a href="/" className="bn shrink-0 whitespace-nowrap text-lg font-bold text-teal-700">
               {shopName}
             </a>
-            <AdminNav items={items} />
+            <div className="flex shrink-0 items-center gap-2 text-sm sm:gap-3">
+              <span className="hidden text-slate-500 md:inline">
+                {auth.user.username} · <span className="bn">{ROLE_LABELS[auth.user.role]}</span>
+              </span>
+              <a href="/account/password" className="whitespace-nowrap text-teal-700 hover:underline">
+                পাসওয়ার্ড
+              </a>
+              <LogoutButton />
+            </div>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-slate-500 sm:inline">
-              {auth.user.username} · <span className="bn">{ROLE_LABELS[auth.user.role]}</span>
-            </span>
-            <a href="/account/password" className="text-teal-700 hover:underline">
-              পাসওয়ার্ড
-            </a>
-            <LogoutButton />
+          <div className="border-t border-slate-100">
+            <AdminNav items={items} />
           </div>
         </div>
       </header>

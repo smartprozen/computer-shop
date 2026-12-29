@@ -136,7 +136,7 @@ export default function SecurityManager({
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[
           { label: 'সক্রিয় IP ব্লক', value: stats.activeIpBlocks },
           { label: 'হোয়াইটলিস্ট', value: stats.activeWhitelists },
@@ -145,9 +145,9 @@ export default function SecurityManager({
           { label: 'নিষ্ক্রিয় অ্যাকাউন্ট', value: stats.disabledUsers },
           { label: 'ব্যর্থ লগইন (২৪ঘ)', value: stats.failedLogins24h },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <p className="bn text-xs text-slate-500">{s.label}</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{s.value}</p>
+            <p className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{s.value}</p>
           </div>
         ))}
       </section>
@@ -207,8 +207,9 @@ export default function SecurityManager({
           </button>
         </form>
 
+        <p className="text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-medium">ধরন</th>
@@ -248,7 +249,7 @@ export default function SecurityManager({
                 );
               })}
               {rules.length === 0 ? (
-                <tr><td colSpan={7} className="px-3 py-6 text-center text-slate-500">কোনো IP নিয়ম নেই।</td></tr>
+                <tr><td colSpan={7} className="px-3 py-6 text-left text-slate-500 sm:text-center">কোনো IP নিয়ম নেই।</td></tr>
               ) : null}
             </tbody>
           </table>
@@ -282,7 +283,7 @@ export default function SecurityManager({
         </form>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-medium">ডিভাইস হ্যাশ</th>
@@ -314,7 +315,7 @@ export default function SecurityManager({
                 );
               })}
               {blocks.length === 0 ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-500">কোনো ডিভাইস ব্লক নেই।</td></tr>
+                <tr><td colSpan={5} className="px-3 py-6 text-left text-slate-500 sm:text-center">কোনো ডিভাইস ব্লক নেই।</td></tr>
               ) : null}
             </tbody>
           </table>
@@ -328,7 +329,7 @@ export default function SecurityManager({
           <p className="mt-2 text-sm text-slate-500">কোনো ব্লক ইভেন্ট নেই।</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-slate-50 text-slate-500">
                 <tr>
                   <th className="px-3 py-2 font-medium">সময়</th>

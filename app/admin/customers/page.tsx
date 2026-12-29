@@ -113,8 +113,9 @@ export default async function CustomersPage({
         <a href="/admin/customers" className="text-sm text-slate-500 hover:underline">রিসেট</a>
       </form>
 
+      <p className="text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
               <th className="px-4 py-3 font-medium">কোড</th>
@@ -153,7 +154,7 @@ export default async function CustomersPage({
             ))}
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="bn px-4 py-10 text-center text-slate-500">কোনো গ্রাহক পাওয়া যায়নি।</td>
+                <td colSpan={8} className="bn px-4 py-10 text-left text-slate-500 sm:text-center">কোনো গ্রাহক পাওয়া যায়নি।</td>
               </tr>
             ) : null}
           </tbody>

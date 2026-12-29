@@ -65,11 +65,11 @@ export default async function AdminDashboard({
         </div>
       ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="bn text-sm text-slate-500">{s.label}</p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">{s.value}</p>
+          <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <p className="bn text-xs text-slate-500 sm:text-sm">{s.label}</p>
+            <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">{s.value}</p>
           </div>
         ))}
       </section>
@@ -103,8 +103,9 @@ export default async function AdminDashboard({
               <a href="/admin/audit" className="text-sm text-teal-700 hover:underline">সব দেখুন →</a>
             ) : null}
           </div>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <p className="mt-3 text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
+          <div className="mt-2 overflow-x-auto sm:mt-3">
+            <table className="w-full min-w-[520px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="py-2 pr-4 font-medium">সময়</th>
@@ -116,7 +117,7 @@ export default async function AdminDashboard({
               <tbody>
                 {recent.map((r) => (
                   <tr key={r.id} className="border-b border-slate-100 last:border-0">
-                    <td className="py-2 pr-4 text-slate-500">{r.created_at.replace('T', ' ').slice(0, 19)}</td>
+                    <td className="whitespace-nowrap py-2 pr-4 text-slate-500">{r.created_at.replace('T', ' ').slice(0, 19)}</td>
                     <td className="py-2 pr-4">{r.actor_label || '—'}</td>
                     <td className="py-2 pr-4 font-mono text-xs">{r.action}</td>
                     <td className="py-2 font-mono text-xs">{r.ip}</td>
