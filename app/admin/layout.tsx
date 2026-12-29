@@ -1,0 +1,47 @@
+import { redirect } from 'next/navigation';
+import { requirePageAuth } from '@/lib/auth';
+import { getDb, getSetting } from '@/lib/db';
+import { hasPermission, isStaff, ROLE_LABELS } from '@/lib/permissions';
+import AdminNav, { type NavItem } from './AdminNav';
+import LogoutButton from './LogoutButton';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const auth = await requirePageAuth();
+  if (!isStaff(auth.user.role)) redirect('/');
+  if (auth.user.must_change_password === 1) redirect('/account/password?required=1');
+
+  const db = getDb();
+  const shopName = getSetting(db, 'shop_name') ?? 'কম্পিউটার শপ';
+
+  const items: NavItem[] = [{ href: '/admin', label: 'ড্যাশবোর্ড', exact: true }];
+  if (hasPermission(auth.user.role, 'settings:manage')) {
+    items.push({ href: '/admin/settings/auth', label: 'গুগল লগইন সেটিংস' });
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-6">
+            <a href="/" className="bn text-lg font-bold text-teal-700">
+              {shopName}
+            </a>
+            <AdminNav items={items} />
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="hidden text-slate-500 sm:inline">
+              {auth.user.username} · <span className="bn">{ROLE_LABELS[auth.user.role]}</span>
+            </span>
+            <a href="/account/password" className="text-teal-700 hover:underline">
+              পাসওয়ার্ড
+            </a>
+            <LogoutButton />
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+    </div>
+  );
+}
