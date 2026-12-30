@@ -32,9 +32,8 @@ export function middleware(req: NextRequest) {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
     if (!token) {
-      const url = req.nextUrl.clone();
-      url.pathname = '/login';
-      url.search = `?next=${encodeURIComponent(pathname)}`;
+      const base = process.env.APP_URL || req.nextUrl.origin;
+      const url = new URL(`/login?next=${encodeURIComponent(pathname)}`, base);
       const redirectRes = NextResponse.redirect(url);
       addSecurityHeaders(redirectRes);
       return redirectRes;

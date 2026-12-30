@@ -17,8 +17,8 @@ service that the app needs to run. Google login is configured later from the Adm
   `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
 - DNS: `computershop.smartprozen.com` must point to the cPanel server (same A record as `smartprozen.com`,
   currently `103.112.62.103`). The subdomain creation in step 3 normally creates this record automatically
-  when DNS is managed by the hosting provider. Current check on 2026-12-29: the subdomain returns
-  NXDOMAIN (no record yet); `smartprozen.com` points to `103.112.62.103`.
+  when DNS is managed by the hosting provider. Current check on 2026-12-29: the subdomain is live
+  and points to `103.112.62.103`.
 
 ## 2. Provisioning script (subdomain + AutoSSL)
 
@@ -215,9 +215,39 @@ To restore: stop the Node app, replace `/home/<user>/computershop-data/app.sqlit
 ## 10. Current deployment status (2026-12-29)
 
 - Provisioning script, server entry, build/backup/healthcheck scripts and this guide are in the repo.
-- **Blocked on credentials:** the project environment has no `CPANEL_HOST` or `CPANEL_USER`, and no
-  usable `CPANEL_TOKEN` (`CPANEL_AUTH` is set but not a confirmed cPanel API token). Add `CPANEL_HOST`,
-  `CPANEL_USER` and `CPANEL_TOKEN` as project secrets, then run `node scripts/cpanel-provision.mjs`.
-- **Blocked on DNS:** `computershop.smartprozen.com` has no A record (NXDOMAIN). `smartprozen.com`
-  resolves to `103.112.62.103` and cPanel port 2083 answers.
-- No live HTTP check of the final site was possible until the two blockers above are cleared.
+- **Done — cPanel credentials:** `CPANEL_HOST`, `CPANEL_USER` and `CPANEL_TOKEN` are set as project
+  secrets. The API login works as cPanel user `smartpr2` on `smartprozen.com`.
+- **Done — subdomain and DNS:** `computershop.smartprozen.com` exists in cPanel with application
+  root `/home/smartpr2/computershop`. The A record points to `103.112.62.103` (also covered by the
+  `www` alias) and public resolvers return it.
+- **Done — TLS:** a Let's Encrypt certificate covers `computershop.smartprozen.com` and
+  `www.computershop.smartprozen.com` (valid until 2027-03-29). HTTPS works on the live site. The
+  `SSL::run_autossl_check` API call is not available on this host; AutoSSL issued the certificate
+  on its own.
+- **Done — app code:** commit `6073332d` plus the middleware redirect fix (`APP_URL` is used as the
+  redirect base, so `/admin` redirects to the public domain, not `localhost:3000`) are deployed in
+  `/home/smartpr2/computershop`.
+- **Done — Node.js app:** a Node.js 20 app `computershop` is registered with `cloudlinux-selector`.
+  Environment variables in `~/.cl.selector/node-selector.json`: `NODE_ENV=production`,
+  `ENCRYPTION_KEY` (random 32-byte key), `DATA_DIR=/home/smartpr2/computershop-data`,
+  `TRUST_PROXY=1`, `APP_URL=https://computershop.smartprozen.com`, `COOKIE_SECURE=1`,
+  `GOOGLE_REDIRECT_URI=https://computershop.smartprozen.com/api/auth/google/callback`, plus
+  `NODE_OPTIONS=--v8-pool-size=1` and `UV_THREADPOOL_SIZE=1`.
+- **Done — data and seed:** `/home/smartpr2/computershop-data/app.sqlite` exists (permissions `700`
+  folder, `600` file) with 20 services, 76 service items and 1 super admin (`admin`).
+- **Done — routing and process limits:** `/home/smartpr2/computershop/.htaccess` enables Passenger for
+  the subdomain and uses `PassengerNodejs /home/smartpr2/computershop/node-limits.sh`. That wrapper
+  runs Node with `taskset -c 0`, `--v8-pool-size=1` and `UV_THREADPOOL_SIZE=1`. Without it the app
+  used 32 threads and the account hit its process limit, so other PHP sites returned 503.
+- **Done — verification:** `npm run health -- https://computershop.smartprozen.com` passed all 7
+  checks. `/` , `/login` and `/api/health` return 200. `/admin` returns 307 to
+  `https://computershop.smartprozen.com/login?next=%2Fadmin`. Admin login with `admin` /
+  `Admin@123` succeeds, sets the secure cookie, redirects to `/account/password?required=1` and
+  logout works. Main site and demo-shop PHP pages return 200 again.
+- **Build note:** on this host `npm ci` on the server is killed by the memory limit. Build
+  `node_modules` and `.next` locally with Node 20, upload them, and rebuild `better-sqlite3` with the
+  Node 20 prebuilt binary (or run the cPanel NPM Install with limits). Keep `typescript` installed
+  because `next.config.ts` needs it at startup.
+- **Next operator steps:** sign in as `admin` in a browser and change the password. For Google login,
+  add `https://computershop.smartprozen.com/api/auth/google/callback` as the OAuth redirect URI in
+  Google Cloud Console.
