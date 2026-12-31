@@ -2,7 +2,7 @@
 
 Target URL: `https://computershop.smartprozen.com`
 Repository: `https://github.com/smartprozen/computer-shop` (branch `main`)
-Last updated: 2026-12-29
+Last updated: 2026-12-31
 
 The app is one Next.js process plus one SQLite file. There is no MySQL/PostgreSQL and no external
 service that the app needs to run. Google login is configured later from the Admin Panel.
@@ -224,10 +224,13 @@ To restore: stop the Node app, replace `/home/<user>/computershop-data/app.sqlit
   `www.computershop.smartprozen.com` (valid until 2027-03-29). HTTPS works on the live site. The
   `SSL::run_autossl_check` API call is not available on this host; AutoSSL issued the certificate
   on its own.
-- **Done — app code:** commit `f613e1ac` is deployed in `/home/smartpr2/computershop`. It includes
-  the middleware redirect fix (`APP_URL` is used as the redirect base, so `/admin` redirects to the
-  public domain) and the UI update: daisyUI theme, shadcn-style components in `components/ui` and
-  HeroUI `ActionButton` across all public and admin screens.
+- **Done — app code:** commit `8e9607aa` is deployed in `/home/smartpr2/computershop`. It is built on
+  the earlier deployed commit `f613e1ac`, which includes the middleware redirect fix (`APP_URL` is
+  used as the redirect base, so `/admin` redirects to the public domain) and the UI update: daisyUI
+  theme, shadcn-style components in `components/ui` and HeroUI `ActionButton` across all public and
+  admin screens. Commit `8e9607aa` adds `app/favicon.ico` (the live `/favicon.ico` now returns 200)
+  and a page title for `/admin/settings/auth` (`গুগল লগইন — অ্যাডমিন`). The repo also has docs-only
+  commits `1c55c3df` (deployment status) and `0772738b` (`README.md`) that were not uploaded.
 - **Done — Node.js app:** a Node.js 20 app `computershop` is registered with `cloudlinux-selector`.
   Environment variables in `~/.cl.selector/node-selector.json`: `NODE_ENV=production`,
   `ENCRYPTION_KEY` (random 32-byte key), `DATA_DIR=/home/smartpr2/computershop-data`,
@@ -257,6 +260,9 @@ To restore: stop the Node app, replace `/home/<user>/computershop-data/app.sqlit
   because `next.config.ts` needs it at startup. The binary built in the workspace needs glibc 2.38,
   so use the prebuilt `better-sqlite3-v12.4.1-node-v115-linux-x64` binary (glibc 2.29) in
   `node_modules/better-sqlite3/build/Release/better_sqlite3.node`.
-- **Next operator steps:** sign in as `admin` in a browser and change the password. The account
-  still has `must_change_password=1`, so admin pages redirect to `/account/password?required=1`
-  until the password is changed.
+- **Admin account state (reset on 2026-12-31):** the live account `admin` is active (`is_active=1`),
+  role `SUPER_ADMIN`, failed attempts `0`, not locked, and `must_change_password=0`. The password is
+  the seed default `Admin@123` (see §6.1 of `docs/architecture.md`). All sessions, failed login
+  attempts and the lock were cleared during the reset. Admin pages open directly after login.
+- **Next operator steps:** sign in as `admin` in a browser with `Admin@123` and change the password
+  now. The account does not force a change because `must_change_password=0`.
