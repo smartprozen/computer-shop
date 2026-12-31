@@ -212,7 +212,7 @@ To restore: stop the Node app, replace `/home/<user>/computershop-data/app.sqlit
 | Subdomain NXDOMAIN | DNS record missing: create `computershop` A → `103.112.62.103` (or the cPanel server IP) in the `smartprozen.com` DNS zone, then rerun AutoSSL. |
 | Cron backup cannot find DB | Set `DATA_DIR` (and `BACKUP_DIR`) in the cron line, e.g. `DATA_DIR=/home/<user>/computershop-data BACKUP_DIR=/home/<user>/computershop-data/backups /home/<user>/computershop/scripts/backup.sh`. |
 
-## 10. Current deployment status (2026-12-29)
+## 10. Current deployment status (2026-12-31)
 
 - Provisioning script, server entry, build/backup/healthcheck scripts and this guide are in the repo.
 - **Done — cPanel credentials:** `CPANEL_HOST`, `CPANEL_USER` and `CPANEL_TOKEN` are set as project
@@ -224,9 +224,10 @@ To restore: stop the Node app, replace `/home/<user>/computershop-data/app.sqlit
   `www.computershop.smartprozen.com` (valid until 2027-03-29). HTTPS works on the live site. The
   `SSL::run_autossl_check` API call is not available on this host; AutoSSL issued the certificate
   on its own.
-- **Done — app code:** commit `6073332d` plus the middleware redirect fix (`APP_URL` is used as the
-  redirect base, so `/admin` redirects to the public domain, not `localhost:3000`) are deployed in
-  `/home/smartpr2/computershop`.
+- **Done — app code:** commit `f613e1ac` is deployed in `/home/smartpr2/computershop`. It includes
+  the middleware redirect fix (`APP_URL` is used as the redirect base, so `/admin` redirects to the
+  public domain) and the UI update: daisyUI theme, shadcn-style components in `components/ui` and
+  HeroUI `ActionButton` across all public and admin screens.
 - **Done — Node.js app:** a Node.js 20 app `computershop` is registered with `cloudlinux-selector`.
   Environment variables in `~/.cl.selector/node-selector.json`: `NODE_ENV=production`,
   `ENCRYPTION_KEY` (random 32-byte key), `DATA_DIR=/home/smartpr2/computershop-data`,
@@ -239,15 +240,23 @@ To restore: stop the Node app, replace `/home/<user>/computershop-data/app.sqlit
   the subdomain and uses `PassengerNodejs /home/smartpr2/computershop/node-limits.sh`. That wrapper
   runs Node with `taskset -c 0`, `--v8-pool-size=1` and `UV_THREADPOOL_SIZE=1`. Without it the app
   used 32 threads and the account hit its process limit, so other PHP sites returned 503.
-- **Done — verification:** `npm run health -- https://computershop.smartprozen.com` passed all 7
-  checks. `/` , `/login` and `/api/health` return 200. `/admin` returns 307 to
-  `https://computershop.smartprozen.com/login?next=%2Fadmin`. Admin login with `admin` /
-  `Admin@123` succeeds, sets the secure cookie, redirects to `/account/password?required=1` and
-  logout works. Main site and demo-shop PHP pages return 200 again.
+- **Done — verification (2026-12-31):** `npm run health -- https://computershop.smartprozen.com`
+  passed all 7 checks. `/`, `/login`, `/track` and `/request` return 200. `/admin` and all admin
+  pages return 307 to `https://computershop.smartprozen.com/login?next=%2Fadmin` when signed out.
+  The live `/login` page uses `data-theme="shop"` with daisyUI `card` and `input` classes, and the
+  CSS has the `shop` theme rules.
+- **Done — Google login:** Client ID and Client Secret are saved in Admin → গুগল লগইন and the
+  option is enabled. `/login` shows the Google button, `/api/auth/google/start` returns 302 to
+  Google with the right redirect URI and PKCE values, a wrong or missing state goes to
+  `?error=oauth_state`, a fake code goes to `?error=oauth_failed`, `error=access_denied` goes to
+  `?error=google_denied`, and the Admin "Test connection" endpoint returns `ok:true`. A real
+  consent sign-in still needs a person to finish it in a browser.
 - **Build note:** on this host `npm ci` on the server is killed by the memory limit. Build
   `node_modules` and `.next` locally with Node 20, upload them, and rebuild `better-sqlite3` with the
   Node 20 prebuilt binary (or run the cPanel NPM Install with limits). Keep `typescript` installed
-  because `next.config.ts` needs it at startup.
-- **Next operator steps:** sign in as `admin` in a browser and change the password. For Google login,
-  add `https://computershop.smartprozen.com/api/auth/google/callback` as the OAuth redirect URI in
-  Google Cloud Console.
+  because `next.config.ts` needs it at startup. The binary built in the workspace needs glibc 2.38,
+  so use the prebuilt `better-sqlite3-v12.4.1-node-v115-linux-x64` binary (glibc 2.29) in
+  `node_modules/better-sqlite3/build/Release/better_sqlite3.node`.
+- **Next operator steps:** sign in as `admin` in a browser and change the password. The account
+  still has `must_change_password=1`, so admin pages redirect to `/account/password?required=1`
+  until the password is changed.
