@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ActionButton } from '@/components/ui/action-button';
 
 export default function CopyButton({ text, label = 'কপি' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -14,8 +15,8 @@ export default function CopyButton({ text, label = 'কপি' }: { text: string
     }
   }
   return (
-    <button type="button" onClick={onClick} className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
+    <ActionButton type="button" onClick={onClick} className="btn btn-outline btn-xs">
       {copied ? 'কপি হয়েছে ✓' : label}
-    </button>
+    </ActionButton>
   );
 }

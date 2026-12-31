@@ -26,15 +26,15 @@ export default async function AuthSettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Google OAuth সেটিংস</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-base-content">Google OAuth সেটিংস</h1>
+        <p className="mt-1 text-sm text-base-content/60">
           Client ID ও Client Secret ডেটাবেজে সংরক্ষিত হয়; Secret AES-256-GCM দিয়ে এনক্রিপ্ট করা থাকে। ডেটাবেজে মান না থাকলে ENV ফলব্যাক হিসেবে ব্যবহার হয়।
         </p>
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="card border border-base-300 bg-base-100 p-6 shadow-sm">
         <AuthSettingsForm initial={initial} />
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-base-content/60">
         Callback path: <span className="font-mono">/api/auth/google/callback</span> · শুধু সুপার অ্যাডমিন এই সেটিংস বদলাতে পারেন। প্রতিটি পরিবর্তন অডিট লগে যায়।
       </p>
     </div>

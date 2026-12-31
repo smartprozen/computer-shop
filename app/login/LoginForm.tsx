@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Input } from '@/components/ui/input';
+import { ActionButton } from '@/components/ui/action-button';
 
 const ERROR_MESSAGES: Record<string, string> = {
   google_unavailable: 'গুগল লগইন এখন বন্ধ আছে বা সেটআপ অসম্পূর্ণ। / Google login is not configured.',
@@ -49,37 +51,37 @@ export default function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <h1 className="bn text-2xl font-bold text-slate-900">লগইন</h1>
-      <p className="mt-1 text-sm text-slate-500">Staff and customer sign in</p>
+    <div className="w-full max-w-md card border border-base-300 bg-base-100 p-8 shadow-sm">
+      <h1 className="bn text-2xl font-bold text-base-content">লগইন</h1>
+      <p className="mt-1 text-sm text-base-content/60">Staff and customer sign in</p>
 
       {error ? (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div className="mt-4 alert alert-error" role="alert">
           {error}
         </div>
       ) : null}
 
       <form onSubmit={onSubmit} className="mt-5 space-y-4">
         <div>
-          <label htmlFor="identifier" className="mb-1 block text-sm font-medium text-slate-700">
+          <label htmlFor="identifier" className="mb-1 block text-sm font-medium text-base-content/80">
             ইউজারনেম বা ইমেইল / Username or email
           </label>
-          <input
+          <Input
             id="identifier"
             name="identifier"
             autoComplete="username"
             required
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+            className=""
             placeholder="admin"
           />
         </div>
         <div>
-          <label htmlFor="password" className="mb-1 block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className="mb-1 block text-sm font-medium text-base-content/80">
             পাসওয়ার্ড / Password
           </label>
-          <input
+          <Input
             id="password"
             name="password"
             type="password"
@@ -87,29 +89,29 @@ export default function LoginForm({
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+            className=""
             placeholder="••••••••"
           />
         </div>
-        <button
+        <ActionButton
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+          className="btn btn-primary w-full"
         >
           {busy ? 'প্রবেশ করছে… / Signing in…' : 'লগইন করুন / Sign in'}
-        </button>
+        </ActionButton>
       </form>
 
       {googleEnabled ? (
         <>
-          <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" />
+          <div className="my-5 flex items-center gap-3 text-xs text-base-content/50">
+            <span className="h-px flex-1 bg-base-300" />
             অথবা / or
-            <span className="h-px flex-1 bg-slate-200" />
+            <span className="h-px flex-1 bg-base-300" />
           </div>
           <a
             href={`/api/auth/google/start?next=${encodeURIComponent(nextPath || '/')}`}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-base-300 bg-base-100 px-4 py-2.5 font-medium text-base-content/80 hover:bg-base-200"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z" />

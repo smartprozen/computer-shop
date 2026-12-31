@@ -7,6 +7,10 @@ import SiteHeader from '@/components/site/SiteHeader';
 import { getAuthFromCookies } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { FEE_BADGE, getServiceBySlug, getShopSettings, listActiveServices } from '@/lib/shop';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Alert } from '@/components/ui/alert';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,78 +40,73 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   const notes = svc.items.filter((i) => i.kind === 'note');
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-base-200">
       <SiteHeader shop={shop} signedIn={Boolean(auth)} />
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <Link href="/#services" className="text-sm text-slate-500 hover:text-slate-800">
+        <Link href="/#services" className="text-sm text-base-content/60 hover:text-base-content">
           ← সব সেবা
         </Link>
 
-        <header className="mt-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{svc.name_en}</p>
-          <h1 className="bn mt-1 text-3xl font-bold leading-tight text-slate-900">{svc.name_bn}</h1>
-          <p className="bn mt-3 text-slate-600">{svc.description_bn}</p>
-          <p className="mt-1 text-sm text-slate-500">{svc.description_en}</p>
+        <Card className="mt-3 p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">{svc.name_en}</p>
+          <h1 className="bn mt-1 text-3xl font-bold leading-tight text-base-content">{svc.name_bn}</h1>
+          <p className="bn mt-3 text-base-content/70">{svc.description_bn}</p>
+          <p className="mt-1 text-sm text-base-content/60">{svc.description_en}</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className={`bn rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>{badge.label}</span>
+            <Badge className={`bn font-semibold ${badge.className}`}>{badge.label}</Badge>
             {svc.last_checked_at ? (
-              <span className="bn rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                সর্বশেষ যাচাই: {svc.last_checked_at}
-              </span>
+              <Badge variant="outline" className="bn">সর্বশেষ যাচাই: {svc.last_checked_at}</Badge>
             ) : null}
           </div>
 
           {svc.portal_url ? (
-            <a
-              href={svc.portal_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg border border-teal-700 px-4 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50"
-            >
-              {svc.portal_label || 'অফিসিয়াল পোর্টাল'} ↗
-            </a>
+            <Button asChild variant="outline" size="sm" className="mt-5">
+              <a href={svc.portal_url} target="_blank" rel="noopener noreferrer" className="bn">
+                {svc.portal_label || 'অফিসিয়াল পোর্টাল'} ↗
+              </a>
+            </Button>
           ) : null}
-        </header>
+        </Card>
 
         <section className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="bn text-sm font-semibold text-slate-500">ফি / Fee</h2>
-            <p className="bn mt-2 text-slate-900">{svc.fee_note}</p>
-            {svc.fee_note_en ? <p className="mt-2 text-xs leading-relaxed text-slate-500">{svc.fee_note_en}</p> : null}
+          <Card className="p-5">
+            <h2 className="bn text-sm font-semibold text-base-content/60">ফি / Fee</h2>
+            <p className="bn mt-2 text-base-content">{svc.fee_note}</p>
+            {svc.fee_note_en ? <p className="mt-2 text-xs leading-relaxed text-base-content/60">{svc.fee_note_en}</p> : null}
             {svc.fee_verified !== 'verified' ? (
-              <p className="bn mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <Alert variant="warning" className="bn mt-3 text-xs">
                 আবেদনের আগে অফিসিয়াল পোর্টালে সর্বশেষ ফি যাচাই করুন।
-              </p>
+              </Alert>
             ) : (
-              <p className="bn mt-3 rounded-lg bg-green-50 px-3 py-2 text-xs text-green-800">
+              <Alert variant="success" className="bn mt-3 text-xs">
                 সরকারি সূত্র থেকে যাচাই করা তথ্য। তবু আবেদনের আগে পোর্টালে যাচাই করুন।
-              </p>
+              </Alert>
             )}
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="bn text-sm font-semibold text-slate-500">সময় ও প্রক্রিয়া / Processing</h2>
-            <p className="bn mt-2 text-slate-900">{svc.processing_note || 'দোকানের সাথে যোগাযোগ করুন।'}</p>
-            {svc.processing_note_en ? <p className="mt-2 text-xs leading-relaxed text-slate-500">{svc.processing_note_en}</p> : null}
-          </div>
+          </Card>
+          <Card className="p-5">
+            <h2 className="bn text-sm font-semibold text-base-content/60">সময় ও প্রক্রিয়া / Processing</h2>
+            <p className="bn mt-2 text-base-content">{svc.processing_note || 'দোকানের সাথে যোগাযোগ করুন।'}</p>
+            {svc.processing_note_en ? <p className="mt-2 text-xs leading-relaxed text-base-content/60">{svc.processing_note_en}</p> : null}
+          </Card>
         </section>
 
-        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="bn text-xl font-bold text-slate-900">প্রয়োজনীয় কাগজপত্র ও চেকলিস্ট</h2>
-          <p className="mt-1 text-sm text-slate-500">Required documents &amp; steps</p>
+        <Card className="mt-5 p-6 sm:p-8">
+          <h2 className="bn text-xl font-bold text-base-content">প্রয়োজনীয় কাগজপত্র ও চেকলিস্ট</h2>
+          <p className="mt-1 text-sm text-base-content/60">Required documents &amp; steps</p>
 
           {documents.length > 0 ? (
             <div className="mt-5">
-              <h3 className="bn text-sm font-semibold text-slate-700">প্রয়োজনীয় ডকুমেন্ট</h3>
+              <h3 className="bn text-sm font-semibold text-base-content/80">প্রয়োজনীয় ডকুমেন্ট</h3>
               <ul className="mt-3 space-y-3">
                 {documents.map((d) => (
                   <li key={d.id} className="flex gap-3">
-                    <span className="mt-0.5 text-teal-700" aria-hidden="true">
+                    <span className="mt-0.5 text-primary" aria-hidden="true">
                       {d.required ? '☑' : '☐'}
                     </span>
                     <div>
-                      <p className="bn text-slate-800">{d.text_bn}</p>
-                      {d.text_en ? <p className="text-xs text-slate-500">{d.text_en}</p> : null}
+                      <p className="bn text-base-content">{d.text_bn}</p>
+                      {d.text_en ? <p className="text-xs text-base-content/60">{d.text_en}</p> : null}
                     </div>
                   </li>
                 ))}
@@ -117,12 +116,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
           {steps.length > 0 ? (
             <div className="mt-6">
-              <h3 className="bn text-sm font-semibold text-slate-700">ধাপসমূহ</h3>
+              <h3 className="bn text-sm font-semibold text-base-content/80">ধাপসমূহ</h3>
               <ol className="mt-3 list-decimal space-y-3 pl-5">
                 {steps.map((s) => (
                   <li key={s.id}>
-                    <p className="bn text-slate-800">{s.text_bn}</p>
-                    {s.text_en ? <p className="text-xs text-slate-500">{s.text_en}</p> : null}
+                    <p className="bn text-base-content">{s.text_bn}</p>
+                    {s.text_en ? <p className="text-xs text-base-content/60">{s.text_en}</p> : null}
                   </li>
                 ))}
               </ol>
@@ -131,57 +130,50 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
           {notes.length > 0 ? (
             <div className="mt-6">
-              <h3 className="bn text-sm font-semibold text-slate-700">গুরুত্বপূর্ণ নোট</h3>
+              <h3 className="bn text-sm font-semibold text-base-content/80">গুরুত্বপূর্ণ নোট</h3>
               <ul className="mt-3 space-y-2">
                 {notes.map((n) => (
-                  <li key={n.id} className="bn rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                  <li key={n.id} className="bn rounded-lg bg-base-200 px-3 py-2 text-sm text-base-content/80">
                     • {n.text_bn}
-                    {n.text_en ? <span className="mt-0.5 block text-xs text-slate-500">{n.text_en}</span> : null}
+                    {n.text_en ? <span className="mt-0.5 block text-xs text-base-content/60">{n.text_en}</span> : null}
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
 
-          {svc.items.length === 0 ? <p className="bn mt-4 text-sm text-slate-500">চেকলিস্ট শীঘ্রই যোগ করা হবে।</p> : null}
-        </section>
+          {svc.items.length === 0 ? <p className="bn mt-4 text-sm text-base-content/60">চেকলিস্ট শীঘ্রই যোগ করা হবে।</p> : null}
+        </Card>
 
-        <section className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-6 shadow-sm sm:p-8">
-          <h2 className="bn text-xl font-bold text-slate-900">এই সেবার জন্য আবেদন করুন</h2>
-          <p className="bn mt-2 text-sm text-slate-700">
+        <Card className="mt-5 border-primary/30 bg-primary/10 p-6 sm:p-8">
+          <h2 className="bn text-xl font-bold text-base-content">এই সেবার জন্য আবেদন করুন</h2>
+          <p className="bn mt-2 text-sm text-base-content/80">
             ফরম পূরণ করে পাঠান। আমরা ফোনে যোগাযোগ করব এবং একটি ট্র্যাকিং টোকেন দেব।
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href={`/request?service=${encodeURIComponent(svc.slug)}`}
-              className="bn rounded-lg px-5 py-2.5 font-medium text-white hover:opacity-90"
-              style={{ backgroundColor: shop.accent }}
-            >
-              আবেদন / জিজ্ঞাসা পাঠান
-            </Link>
+            <Button asChild className="bn" style={{ backgroundColor: shop.accent }}>
+              <Link href={`/request?service=${encodeURIComponent(svc.slug)}`}>আবেদন / জিজ্ঞাসা পাঠান</Link>
+            </Button>
             {shop.phone ? (
-              <a
-                href={`tel:${shop.phone.replace(/\s+/g, '')}`}
-                className="bn rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
-              >
-                📞 {shop.phone}
-              </a>
+              <Button asChild variant="outline" className="bn">
+                <a href={`tel:${shop.phone.replace(/\s+/g, '')}`}>📞 {shop.phone}</a>
+              </Button>
             ) : null}
           </div>
-          <p className="bn mt-4 text-xs text-amber-800">{shop.disclaimer}</p>
-        </section>
+          <p className="bn mt-4 text-xs text-base-content/80">{shop.disclaimer}</p>
+        </Card>
 
         <section className="mt-8">
-          <h2 className="bn text-lg font-bold text-slate-900">অন্যান্য সেবা</h2>
+          <h2 className="bn text-lg font-bold text-base-content">অন্যান্য সেবা</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {related.map((r) => (
               <Link
                 key={r.id}
                 href={`/services/${r.slug}`}
-                className="rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm hover:border-teal-300"
+                className="card border border-base-300 bg-base-100 p-4 text-sm shadow-sm hover:border-primary/40"
               >
-                <span className="bn font-semibold text-slate-900">{r.name_bn}</span>
-                <span className="bn mt-1 block text-xs text-slate-500">{r.name_en}</span>
+                <span className="bn font-semibold text-base-content">{r.name_bn}</span>
+                <span className="bn mt-1 block text-xs text-base-content/60">{r.name_en}</span>
               </Link>
             ))}
           </div>

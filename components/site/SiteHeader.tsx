@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { ShopSettings } from '@/lib/shop';
+import { Button } from '@/components/ui/button';
 
 export default function SiteHeader({ shop, signedIn }: { shop: ShopSettings; signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur">
       <div className="h-1 w-full" style={{ backgroundColor: shop.accent }} />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5">
@@ -18,27 +19,23 @@ export default function SiteHeader({ shop, signedIn }: { shop: ShopSettings; sig
               {shop.name.trim().charAt(0) || 'ক'}
             </span>
           )}
-          <span className="bn text-lg font-bold text-slate-900">{shop.name}</span>
+          <span className="bn text-lg font-bold text-base-content">{shop.name}</span>
         </Link>
-        <nav className="flex items-center gap-1 text-sm sm:gap-2">
-          <Link href="/#services" className="rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100">
-            সেবাসমূহ
-          </Link>
-          <Link href="/track" className="rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100">
-            আবেদন ট্র্যাক
-          </Link>
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/#services" className="bn">সেবাসমূহ</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/track" className="bn">আবেদন ট্র্যাক</Link>
+          </Button>
           {signedIn ? (
-            <Link
-              href="/admin"
-              className="rounded-lg px-3 py-1.5 font-medium text-white hover:opacity-90"
-              style={{ backgroundColor: shop.accent }}
-            >
-              অ্যাডমিন
-            </Link>
+            <Button asChild size="sm">
+              <Link href="/admin" className="bn">অ্যাডমিন</Link>
+            </Button>
           ) : (
-            <Link href="/login" className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">
-              লগইন
-            </Link>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/login" className="bn">লগইন</Link>
+            </Button>
           )}
         </nav>
       </div>

@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { ActionButton } from '@/components/ui/action-button';
 
 export type LinkItem = {
   id: number;
@@ -28,14 +31,13 @@ const CATEGORIES: { value: string; label: string }[] = [
 ];
 
 const STATE_BADGE: Record<string, { label: string; cls: string }> = {
-  active: { label: 'সক্রিয়', cls: 'bg-green-100 text-green-800' },
-  expired: { label: 'মেয়াদ শেষ', cls: 'bg-amber-100 text-amber-800' },
-  inactive: { label: 'নিষ্ক্রিয়', cls: 'bg-slate-200 text-slate-600' },
+  active: { label: 'সক্রিয়', cls: 'badge badge-success' },
+  expired: { label: 'মেয়াদ শেষ', cls: 'badge badge-warning' },
+  inactive: { label: 'নিষ্ক্রিয়', cls: 'badge badge-neutral' },
 };
 
-const inputCls =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100';
-const labelCls = 'mb-1 block text-xs font-medium text-slate-600';
+const inputCls = 'w-full';
+const labelCls = 'mb-1 block text-sm font-medium text-base-content/70';
 
 export default function VaultLinkManager({ customerId, initialLinks }: { customerId: number; initialLinks: LinkItem[] }) {
   const [links, setLinks] = useState<LinkItem[]>(initialLinks);
@@ -117,69 +119,69 @@ export default function VaultLinkManager({ customerId, initialLinks }: { custome
 
   return (
     <div className="space-y-5">
-      <form onSubmit={onAdd} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <form onSubmit={onAdd} className="space-y-3 rounded-xl border border-base-300 bg-base-200 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="vl-label" className={labelCls}>লেবেল <span className="text-red-600">*</span></label>
-            <input id="vl-label" required maxLength={150} value={form.label} onChange={(e) => set('label', e.target.value)} placeholder="যেমন: NID স্ক্যান PDF" className={inputCls} />
+            <label htmlFor="vl-label" className={labelCls}>লেবেল <span className="text-error">*</span></label>
+            <Input id="vl-label" required maxLength={150} value={form.label} onChange={(e) => set('label', e.target.value)} placeholder="যেমন: NID স্ক্যান PDF" className={inputCls} />
           </div>
           <div>
             <label htmlFor="vl-cat" className={labelCls}>ক্যাটাগরি</label>
-            <select id="vl-cat" value={form.category} onChange={(e) => set('category', e.target.value)} className={`${inputCls} bg-white`}>
+            <Select id="vl-cat" value={form.category} onChange={(e) => set('category', e.target.value)} className="bg-base-100">
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="vl-url" className={labelCls}>লিংক (http/https) <span className="text-red-600">*</span></label>
-            <input id="vl-url" required type="url" value={form.url} onChange={(e) => set('url', e.target.value)} placeholder="https://drive.google.com/..." className={`${inputCls} font-mono`} />
+            <label htmlFor="vl-url" className={labelCls}>লিংক (http/https) <span className="text-error">*</span></label>
+            <Input id="vl-url" required type="url" value={form.url} onChange={(e) => set('url', e.target.value)} placeholder="https://drive.google.com/..." className={`font-mono`} />
           </div>
           <div>
             <label htmlFor="vl-mime" className={labelCls}>ফাইলের ধরন (mime tag)</label>
-            <input id="vl-mime" maxLength={40} value={form.mimeTag} onChange={(e) => set('mimeTag', e.target.value)} placeholder="pdf / jpg / folder" className={inputCls} />
+            <Input id="vl-mime" maxLength={40} value={form.mimeTag} onChange={(e) => set('mimeTag', e.target.value)} placeholder="pdf / jpg / folder" className={inputCls} />
           </div>
           <div>
             <label htmlFor="vl-exp" className={labelCls}>মেয়াদ শেষ (ঐচ্ছিক)</label>
-            <input id="vl-exp" type="date" value={form.expiresAt} onChange={(e) => set('expiresAt', e.target.value)} className={inputCls} />
+            <Input id="vl-exp" type="date" value={form.expiresAt} onChange={(e) => set('expiresAt', e.target.value)} className={inputCls} />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="vl-notes" className={labelCls}>নোট</label>
-            <input id="vl-notes" maxLength={500} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={inputCls} />
+            <Input id="vl-notes" maxLength={500} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={inputCls} />
           </div>
         </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={form.isFolder} onChange={(e) => set('isFolder', e.target.checked)} className="h-4 w-4 accent-teal-700" />
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-base-content/80">
+          <input type="checkbox" checked={form.isFolder} onChange={(e) => set('isFolder', e.target.checked)} className="h-4 w-4 accent-primary" />
           এটি একটি ফোল্ডার লিংক
         </label>
-        {error ? <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-        {okMsg ? <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{okMsg}</p> : null}
-        <button type="submit" disabled={busy} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+        {error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-sm text-error">{error}</p> : null}
+        {okMsg ? <p role="status" className="rounded-lg border border-success/40 bg-success/10 px-3 py-2 text-sm text-success">{okMsg}</p> : null}
+        <ActionButton type="submit" disabled={busy} className="btn btn-primary btn-sm">
           {busy ? 'যোগ হচ্ছে…' : '+ লিংক যোগ করুন'}
-        </button>
+        </ActionButton>
       </form>
 
       {links.length === 0 ? (
-        <p className="text-sm text-slate-500">এই গ্রাহকের জন্য এখনো কোনো লিংক নেই।</p>
+        <p className="text-sm text-base-content/60">এই গ্রাহকের জন্য এখনো কোনো লিংক নেই।</p>
       ) : (
         <ul className="space-y-2">
           {links.map((l) => {
             const badge = STATE_BADGE[l.state] ?? STATE_BADGE.active;
             return (
-              <li key={l.id} className="rounded-xl border border-slate-200 p-3">
+              <li key={l.id} className="rounded-xl border border-base-300 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-900">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-base-content">
                       <span>{l.is_folder ? '📁' : '📄'}</span>
                       <span>{l.label}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-normal text-slate-600">
+                      <span className="rounded bg-base-200 px-1.5 py-0.5 text-[11px] font-normal text-base-content/70">
                         {CATEGORIES.find((c) => c.value === l.category)?.label ?? l.category}
                       </span>
-                      {l.mime_tag ? <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">{l.mime_tag}</span> : null}
+                      {l.mime_tag ? <span className="rounded bg-base-200 px-1.5 py-0.5 font-mono text-[11px] text-base-content/70">{l.mime_tag}</span> : null}
                       <span className={`bn rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>{badge.label}</span>
                     </p>
-                    <p className="mt-1 truncate font-mono text-xs text-slate-500" title={l.url}>{l.url}</p>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 truncate font-mono text-xs text-base-content/60" title={l.url}>{l.url}</p>
+                    <p className="mt-1 text-[11px] text-base-content/50">
                       মেয়াদ: {l.expires_at ? l.expires_at.replace('T', ' ').slice(0, 16) + ' UTC' : 'নেই'}
                       {l.last_accessed_at ? ` · সর্বশেষ খোলা: ${l.last_accessed_at.replace('T', ' ').slice(0, 16)}` : ''}
                       {l.notes ? ` · ${l.notes}` : ''}
@@ -191,20 +193,20 @@ export default function VaultLinkManager({ customerId, initialLinks }: { custome
                         href={`/api/vault/links/${l.id}/open`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+                        className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                       >
                         খুলুন ↗
                       </a>
                     ) : null}
-                    <button type="button" onClick={() => onCopy(l)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                    <ActionButton type="button" onClick={() => onCopy(l)} className="btn btn-outline btn-xs">
                       {copiedId === l.id ? 'কপি হয়েছে ✓' : 'কপি'}
-                    </button>
-                    <button type="button" onClick={() => onToggle(l.id, l.is_active !== 1)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                    </ActionButton>
+                    <ActionButton type="button" onClick={() => onToggle(l.id, l.is_active !== 1)} className="btn btn-outline btn-xs">
                       {l.is_active === 1 ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}
-                    </button>
-                    <button type="button" onClick={() => onDelete(l.id, l.label)} className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50">
+                    </ActionButton>
+                    <ActionButton type="button" onClick={() => onDelete(l.id, l.label)} className="btn btn-outline btn-error btn-xs">
                       মুছুন
-                    </button>
+                    </ActionButton>
                   </div>
                 </div>
               </li>

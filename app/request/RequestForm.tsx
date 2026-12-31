@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ActionButton } from '@/components/ui/action-button';
 
 type ServiceOption = { id: number; slug: string; name_bn: string; name_en: string };
 
@@ -56,31 +60,31 @@ export default function RequestForm({
 
   if (result) {
     return (
-      <div className="rounded-2xl border border-green-200 bg-green-50 p-6 sm:p-8">
+      <div className="rounded-2xl border border-success/40 bg-success/10 p-6 sm:p-8">
         <p className="text-3xl" aria-hidden="true">
           ✅
         </p>
-        <h2 className="bn mt-3 text-2xl font-bold text-slate-900">আবেদন গৃহীত হয়েছে</h2>
-        <p className="bn mt-2 text-sm text-slate-700">
+        <h2 className="bn mt-3 text-2xl font-bold text-base-content">আবেদন গৃহীত হয়েছে</h2>
+        <p className="bn mt-2 text-sm text-base-content/80">
           আপনার ট্র্যাকিং টোকেন নিচে দেওয়া হলো। এটি সংরক্ষণ করুন। দোকান থেকে যোগাযোগের পর এই টোকেন দিয়ে অবস্থা দেখতে পারবেন।
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <code className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-lg font-bold tracking-wider text-slate-900">
+          <code className="rounded-lg border border-base-300 bg-base-100 px-4 py-2 text-lg font-bold tracking-wider text-base-content">
             {result.token}
           </code>
-          <button
+          <ActionButton
             type="button"
             onClick={copyToken}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="btn btn-outline btn-sm"
           >
             {copied ? 'কপি হয়েছে ✓' : 'টোকেন কপি করুন'}
-          </button>
+          </ActionButton>
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href={result.trackUrl} className="bn rounded-lg px-5 py-2.5 font-medium text-white hover:opacity-90" style={{ backgroundColor: accent }}>
             আবেদন ট্র্যাক করুন
           </Link>
-          <button
+          <ActionButton
             type="button"
             onClick={() => {
               setResult(null);
@@ -90,12 +94,12 @@ export default function RequestForm({
               setMessage('');
               setServiceSlug(defaultSlug);
             }}
-            className="bn rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+            className="bn btn btn-outline"
           >
             নতুন আবেদন
-          </button>
+          </ActionButton>
           {phone ? (
-            <a href={`tel:${phone.replace(/\s+/g, '')}`} className="bn rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50">
+            <a href={`tel:${phone.replace(/\s+/g, '')}`} className="bn btn btn-outline">
               📞 {phone}
             </a>
           ) : null}
@@ -105,25 +109,25 @@ export default function RequestForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <form onSubmit={onSubmit} className="space-y-5 card border border-base-300 bg-base-100 p-6 shadow-sm sm:p-8">
       {error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <div className="alert alert-error" role="alert">
           {error}
         </div>
       ) : null}
 
       <div>
-        <label htmlFor="req-name" className="bn mb-1 block text-sm font-medium text-slate-700">
-          আপনার নাম <span className="text-red-600">*</span>
+        <label htmlFor="req-name" className="bn mb-1 block text-sm font-medium text-base-content/80">
+          আপনার নাম <span className="text-error">*</span>
         </label>
-        <input
+        <Input
           id="req-name"
           required
           minLength={2}
           maxLength={100}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="bn w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+          className=""
           placeholder="যেমন: মোঃ রহিম উদ্দিন"
           autoComplete="name"
         />
@@ -131,33 +135,33 @@ export default function RequestForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="req-phone" className="bn mb-1 block text-sm font-medium text-slate-700">
-            মোবাইল নম্বর <span className="text-red-600">*</span>
+          <label htmlFor="req-phone" className="bn mb-1 block text-sm font-medium text-base-content/80">
+            মোবাইল নম্বর <span className="text-error">*</span>
           </label>
-          <input
+          <Input
             id="req-phone"
             required
             inputMode="tel"
             maxLength={20}
             value={phoneInput}
             onChange={(e) => setPhoneInput(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+            className=""
             placeholder="01XXXXXXXXX"
             autoComplete="tel"
           />
-          <p className="bn mt-1 text-xs text-slate-500">যেমন: 01712345678 বা +8801712345678</p>
+          <p className="bn mt-1 text-xs text-base-content/60">যেমন: 01712345678 বা +8801712345678</p>
         </div>
         <div>
-          <label htmlFor="req-email" className="mb-1 block text-sm font-medium text-slate-700">
-            ইমেইল <span className="text-slate-400">(ঐচ্ছিক)</span>
+          <label htmlFor="req-email" className="mb-1 block text-sm font-medium text-base-content/80">
+            ইমেইল <span className="text-base-content/50">(ঐচ্ছিক)</span>
           </label>
-          <input
+          <Input
             id="req-email"
             type="email"
             maxLength={120}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+            className=""
             placeholder="you@example.com"
             autoComplete="email"
           />
@@ -165,14 +169,14 @@ export default function RequestForm({
       </div>
 
       <div>
-        <label htmlFor="req-service" className="bn mb-1 block text-sm font-medium text-slate-700">
+        <label htmlFor="req-service" className="bn mb-1 block text-sm font-medium text-base-content/80">
           কোন সেবা দরকার?
         </label>
-        <select
+        <Select
           id="req-service"
           value={serviceSlug}
           onChange={(e) => setServiceSlug(e.target.value)}
-          className="bn w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+          className="bn"
         >
           <option value="">সাধারণ জিজ্ঞাসা / অন্যান্য</option>
           {services.map((s) => (
@@ -180,34 +184,34 @@ export default function RequestForm({
               {s.name_bn} ({s.name_en})
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div>
-        <label htmlFor="req-message" className="bn mb-1 block text-sm font-medium text-slate-700">
-          বিস্তারিত <span className="text-slate-400">(ঐচ্ছিক)</span>
+        <label htmlFor="req-message" className="bn mb-1 block text-sm font-medium text-base-content/80">
+          বিস্তারিত <span className="text-base-content/50">(ঐচ্ছিক)</span>
         </label>
-        <textarea
+        <Textarea
           id="req-message"
           rows={4}
           maxLength={1000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="bn w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+          className=""
           placeholder="আপনার প্রয়োজন বা প্রশ্ন লিখুন…"
         />
-        <p className="mt-1 text-right text-xs text-slate-400">{message.length}/1000</p>
+        <p className="mt-1 text-right text-xs text-base-content/50">{message.length}/1000</p>
       </div>
 
-      <button
+      <ActionButton
         type="submit"
         disabled={busy}
-        className="bn w-full rounded-lg px-5 py-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
+        className="bn w-full"
         style={{ backgroundColor: accent }}
       >
         {busy ? 'পাঠানো হচ্ছে… / Sending…' : 'আবেদন / জিজ্ঞাসা পাঠান'}
-      </button>
-      <p className="bn text-xs leading-relaxed text-slate-500">
+      </ActionButton>
+      <p className="bn text-xs leading-relaxed text-base-content/60">
         আপনার দেওয়া তথ্য শুধু সেবা দিতে ব্যবহার করা হবে। সরকারি ফরমে পাসওয়ার্ড বা গোপন কোড এখানে পাঠাবেন না।
       </p>
     </form>

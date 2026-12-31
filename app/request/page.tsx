@@ -26,22 +26,22 @@ export default async function RequestPage({
   const defaultSlug = services.find((s) => s.slug === params.service)?.slug ?? '';
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-base-200">
       <SiteHeader shop={shop} signedIn={Boolean(auth)} />
       <main className="mx-auto max-w-2xl px-4 py-10">
-        <Link href="/" className="text-sm text-slate-500 hover:text-slate-800">
+        <Link href="/" className="text-sm text-base-content/60 hover:text-base-content">
           ← হোম
         </Link>
-        <h1 className="bn mt-3 text-3xl font-bold text-slate-900">আবেদন / জিজ্ঞাসা</h1>
-        <p className="bn mt-2 text-slate-600">
+        <h1 className="bn mt-3 text-3xl font-bold text-base-content">আবেদন / জিজ্ঞাসা</h1>
+        <p className="bn mt-2 text-base-content/70">
           ফরম পূরণ করে পাঠান। দোকান থেকে ফোনে যোগাযোগ করা হবে। পাঠানোর পর আপনি একটি ট্র্যাকিং টোকেন পাবেন।
         </p>
         <div className="mt-6">
           <RequestForm services={services} defaultSlug={defaultSlug} accent={shop.accent} phone={shop.phone} />
         </div>
-        <p className="bn mt-5 text-center text-sm text-slate-500">
+        <p className="bn mt-5 text-center text-sm text-base-content/60">
           আবেদন পাঠানোর আগে{' '}
-          <Link href="/#services" className="text-teal-700 hover:underline">
+          <Link href="/#services" className="text-primary hover:underline">
             সেবার কাগজপত্রের তালিকা
           </Link>{' '}
           দেখে নিন।

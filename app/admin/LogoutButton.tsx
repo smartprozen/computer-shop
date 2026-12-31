@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { ActionButton } from '@/components/ui/action-button';
 
 export default function LogoutButton() {
   const [busy, setBusy] = useState(false);
@@ -13,13 +14,13 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
+    <ActionButton
       type="button"
       onClick={onLogout}
       disabled={busy}
-      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+      className="btn btn-outline btn-sm"
     >
       {busy ? '…' : 'লগআউট / Logout'}
-    </button>
+    </ActionButton>
   );
 }

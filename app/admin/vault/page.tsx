@@ -3,6 +3,9 @@ import { requirePageAuth } from '@/lib/auth';
 import { LINK_CATEGORIES, LINK_CATEGORY_LABELS, likePattern, type LinkCategory } from '@/lib/crm';
 import { getDb } from '@/lib/db';
 import CopyButton from './CopyButton';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'ফাইল ভল্ট — অ্যাডমিন' };
@@ -23,9 +26,9 @@ type Row = {
 };
 
 const STATE_BADGE: Record<string, { label: string; cls: string }> = {
-  active: { label: 'সক্রিয়', cls: 'bg-green-100 text-green-800' },
-  expired: { label: 'মেয়াদ শেষ', cls: 'bg-amber-100 text-amber-800' },
-  inactive: { label: 'নিষ্ক্রিয়', cls: 'bg-slate-200 text-slate-600' },
+  active: { label: 'সক্রিয়', cls: 'badge badge-success' },
+  expired: { label: 'মেয়াদ শেষ', cls: 'badge badge-warning' },
+  inactive: { label: 'নিষ্ক্রিয়', cls: 'badge badge-neutral' },
 };
 
 export default async function VaultPage({
@@ -81,41 +84,41 @@ export default async function VaultPage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">ফাইল ও ফোল্ডার ভল্ট / Link vault</h1>
-        <p className="mt-1 text-sm text-slate-500">সব গ্রাহকের সংরক্ষিত লিংক এক জায়গায় খুঁজুন। মোট {rows.length} টি লিংক।</p>
+        <h1 className="text-2xl font-bold text-base-content">ফাইল ও ফোল্ডার ভল্ট / Link vault</h1>
+        <p className="mt-1 text-sm text-base-content/60">সব গ্রাহকের সংরক্ষিত লিংক এক জায়গায় খুঁজুন। মোট {rows.length} টি লিংক।</p>
       </div>
 
-      <form method="GET" action="/admin/vault" className="flex flex-wrap items-end gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <form method="GET" action="/admin/vault" className="flex flex-wrap items-end gap-2 rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
         <div className="min-w-[220px] flex-1">
-          <label htmlFor="q" className="mb-1 block text-xs font-medium text-slate-600">খুঁজুন (লেবেল, URL, গ্রাহক)</label>
-          <input id="q" name="q" defaultValue={q} placeholder="যেমন: NID বা CS-2026-0001" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600" />
+          <label htmlFor="q" className="mb-1 block text-xs font-medium text-base-content/70">খুঁজুন (লেবেল, URL, গ্রাহক)</label>
+          <Input id="q" name="q" defaultValue={q} placeholder="যেমন: NID বা CS-2026-0001" className="text-sm" />
         </div>
         <div>
-          <label htmlFor="category" className="mb-1 block text-xs font-medium text-slate-600">ক্যাটাগরি</label>
-          <select id="category" name="category" defaultValue={category} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label htmlFor="category" className="mb-1 block text-xs font-medium text-base-content/70">ক্যাটাগরি</label>
+          <Select id="category" name="category" defaultValue={category} className="text-sm">
             <option value="">সব</option>
             {LINK_CATEGORIES.map((c) => (
               <option key={c} value={c}>{LINK_CATEGORY_LABELS[c]}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
-          <label htmlFor="state" className="mb-1 block text-xs font-medium text-slate-600">অবস্থা</label>
-          <select id="state" name="state" defaultValue={state} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label htmlFor="state" className="mb-1 block text-xs font-medium text-base-content/70">অবস্থা</label>
+          <Select id="state" name="state" defaultValue={state} className="text-sm">
             <option value="">সব</option>
             <option value="active">সক্রিয়</option>
             <option value="expired">মেয়াদ শেষ</option>
             <option value="inactive">নিষ্ক্রিয়</option>
-          </select>
+          </Select>
         </div>
-        <button type="submit" className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900">ফিল্টার</button>
-        <a href="/admin/vault" className="text-sm text-slate-500 hover:underline">রিসেট</a>
+        <Button type="submit" variant="secondary" size="sm">ফিল্টার</Button>
+        <a href="/admin/vault" className="text-sm text-base-content/60 hover:underline">রিসেট</a>
       </form>
 
-      <p className="text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <p className="text-xs text-base-content/50 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
+      <div className="card overflow-x-auto border border-base-300 bg-base-100 shadow-sm">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="bg-slate-50 text-slate-500">
+          <thead className="bg-base-200 text-base-content/60">
             <tr>
               <th className="px-4 py-3 font-medium">গ্রাহক</th>
               <th className="px-4 py-3 font-medium">লেবেল</th>
@@ -130,28 +133,28 @@ export default async function VaultPage({
             {rows.map((r) => {
               const badge = STATE_BADGE[r.state] ?? STATE_BADGE.active;
               return (
-                <tr key={r.id} className="border-t border-slate-100 align-top">
+                <tr key={r.id} className="border-t border-base-200 align-top">
                   <td className="px-4 py-2.5">
-                    <Link href={`/admin/customers/${r.customer_id}`} className="font-medium text-teal-700 hover:underline">{r.customer_name}</Link>
-                    <p className="font-mono text-[11px] text-slate-400">{r.customer_code}</p>
+                    <Link href={`/admin/customers/${r.customer_id}`} className="font-medium text-primary hover:underline">{r.customer_name}</Link>
+                    <p className="font-mono text-[11px] text-base-content/50">{r.customer_code}</p>
                   </td>
                   <td className="max-w-[260px] px-4 py-2.5">
-                    <p className="font-medium text-slate-900">{r.is_folder ? '📁 ' : '📄 '}{r.label}</p>
-                    <p className="truncate font-mono text-[11px] text-slate-400" title={r.url}>{r.url}</p>
+                    <p className="font-medium text-base-content">{r.is_folder ? '📁 ' : '📄 '}{r.label}</p>
+                    <p className="truncate font-mono text-[11px] text-base-content/50" title={r.url}>{r.url}</p>
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-slate-600">
+                  <td className="px-4 py-2.5 text-xs text-base-content/70">
                     {LINK_CATEGORY_LABELS[r.category] ?? r.category}
-                    {r.mime_tag ? <span className="ml-1 font-mono text-[11px] text-slate-400">{r.mime_tag}</span> : null}
+                    {r.mime_tag ? <span className="ml-1 font-mono text-[11px] text-base-content/50">{r.mime_tag}</span> : null}
                   </td>
                   <td className="px-4 py-2.5">
                     <span className={`bn inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>{badge.label}</span>
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">{r.expires_at ? r.expires_at.replace('T', ' ').slice(0, 16) : 'নেই'}</td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">{r.last_accessed_at ? r.last_accessed_at.replace('T', ' ').slice(0, 16) : '—'}</td>
+                  <td className="px-4 py-2.5 text-xs text-base-content/60">{r.expires_at ? r.expires_at.replace('T', ' ').slice(0, 16) : 'নেই'}</td>
+                  <td className="px-4 py-2.5 text-xs text-base-content/60">{r.last_accessed_at ? r.last_accessed_at.replace('T', ' ').slice(0, 16) : '—'}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap gap-2">
                       {r.state === 'active' ? (
-                        <a href={`/api/vault/links/${r.id}/open`} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800">
+                        <a href={`/api/vault/links/${r.id}/open`} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-2.5 py-1 text-xs font-medium text-white hover:bg-primary/90">
                           খুলুন ↗
                         </a>
                       ) : null}
@@ -163,7 +166,7 @@ export default async function VaultPage({
             })}
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="bn px-4 py-10 text-left text-slate-500 sm:text-center">কোনো লিংক পাওয়া যায়নি।</td>
+                <td colSpan={7} className="bn px-4 py-10 text-left text-base-content/60 sm:text-center">কোনো লিংক পাওয়া যায়নি।</td>
               </tr>
             ) : null}
           </tbody>

@@ -23,12 +23,12 @@ export default async function LoginPage({
   const nextPath = safeRedirectPath(params.next, '');
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-slate-50 px-4 py-10">
-      <a href="/" className="bn text-center text-3xl font-bold text-teal-700">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-base-200 px-4 py-10">
+      <a href="/" className="bn text-center text-3xl font-bold text-primary">
         {shopName}
       </a>
       <LoginForm nextPath={nextPath} googleEnabled={googleEnabled} initialError={params.error} />
-      <p className="max-w-md text-center text-xs text-slate-500">
+      <p className="max-w-md text-center text-xs text-base-content/60">
         প্রথমবার লগইন করলে পাসওয়ার্ড পরিবর্তন করতে হবে। শুধু অনুমোদিত কর্মী ও গ্রাহকরা লগইন করুন।
       </p>
     </main>

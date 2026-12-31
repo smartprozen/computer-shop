@@ -21,8 +21,8 @@ export default async function UsersPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">ব্যবহারকারী ও ভূমিকা / Users &amp; roles</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-base-content">ব্যবহারকারী ও ভূমিকা / Users &amp; roles</h1>
+        <p className="mt-1 text-sm text-base-content/60">
           কর্মী অ্যাকাউন্ট তৈরি করুন, ভূমিকা বদলান, অ্যাকাউন্ট ব্লক করুন ও সেশন বাতিল করুন। শেষ সক্রিয় সুপার অ্যাডমিনকে নিষ্ক্রিয় করা যাবে না।
         </p>
       </div>

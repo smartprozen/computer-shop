@@ -2,6 +2,10 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ActionButton } from '@/components/ui/action-button';
 
 type ServiceOption = { id: number; name_bn: string };
 type StaffOption = { id: number; full_name: string; username: string };
@@ -24,9 +28,8 @@ export type EditableCustomer = {
   assigned_to: number | null;
 };
 
-const inputCls =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100';
-const labelCls = 'mb-1 block text-sm font-medium text-slate-700';
+const inputCls = 'w-full';
+const labelCls = 'mb-1 block text-sm font-medium text-base-content/70';
 
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'অপেক্ষমাণ / Pending' },
@@ -115,8 +118,8 @@ export default function CustomerEditForm({
           role="status"
           className={
             message.kind === 'ok'
-              ? 'rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800'
-              : 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+              ? 'alert alert-success'
+              : 'alert alert-error'
           }
         >
           {message.text}
@@ -126,92 +129,92 @@ export default function CustomerEditForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="e-name" className={labelCls}>নাম</label>
-          <input id="e-name" required value={form.name} onChange={(e) => set('name', e.target.value)} className={inputCls} />
+          <Input id="e-name" required value={form.name} onChange={(e) => set('name', e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="e-phone" className={labelCls}>মোবাইল</label>
-          <input id="e-phone" required value={form.phone} onChange={(e) => set('phone', e.target.value)} className={inputCls} />
+          <Input id="e-phone" required value={form.phone} onChange={(e) => set('phone', e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="e-alt" className={labelCls}>বিকল্প মোবাইল</label>
-          <input id="e-alt" value={form.altPhone} onChange={(e) => set('altPhone', e.target.value)} className={inputCls} />
+          <Input id="e-alt" value={form.altPhone} onChange={(e) => set('altPhone', e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="e-email" className={labelCls}>ইমেইল</label>
-          <input id="e-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={inputCls} />
+          <Input id="e-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="e-idtype" className={labelCls}>পরিচয়পত্রের ধরন</label>
-          <select id="e-idtype" value={form.idRefType} onChange={(e) => set('idRefType', e.target.value)} className={`${inputCls} bg-white`}>
+          <Select id="e-idtype" value={form.idRefType} onChange={(e) => set('idRefType', e.target.value)} className="bg-base-100">
             <option value="NONE">নেই / None</option>
             <option value="NID">NID</option>
             <option value="BRC">জন্মনিবন্ধন / Birth certificate</option>
             <option value="PASSPORT">পাসপোর্ট / Passport</option>
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="e-idnum" className={labelCls}>পরিচয়পত্র নম্বর</label>
-          <input id="e-idnum" value={form.idRefNumber} onChange={(e) => set('idRefNumber', e.target.value)} className={inputCls} />
+          <Input id="e-idnum" value={form.idRefNumber} onChange={(e) => set('idRefNumber', e.target.value)} className={inputCls} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="e-address" className={labelCls}>ঠিকানা</label>
-          <input id="e-address" value={form.address} onChange={(e) => set('address', e.target.value)} className={inputCls} />
+          <Input id="e-address" value={form.address} onChange={(e) => set('address', e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="e-status" className={labelCls}>স্ট্যাটাস (ধাপ)</label>
-          <select id="e-status" value={form.status} onChange={(e) => set('status', e.target.value)} className={`${inputCls} bg-white`}>
+          <Select id="e-status" value={form.status} onChange={(e) => set('status', e.target.value)} className="bg-base-100">
             {STATUS_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="e-service" className={labelCls}>সেবা</label>
-          <select id="e-service" value={form.serviceId} onChange={(e) => set('serviceId', e.target.value)} className={`${inputCls} bg-white`}>
+          <Select id="e-service" value={form.serviceId} onChange={(e) => set('serviceId', e.target.value)} className="bg-base-100">
             <option value="">— নির্বাচন করুন —</option>
             {services.map((s) => (
               <option key={s.id} value={s.id}>{s.name_bn}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="e-assignee" className={labelCls}>দায়িত্বে</label>
-          <select id="e-assignee" value={form.assignedTo} onChange={(e) => set('assignedTo', e.target.value)} className={`${inputCls} bg-white`}>
+          <Select id="e-assignee" value={form.assignedTo} onChange={(e) => set('assignedTo', e.target.value)} className="bg-base-100">
             <option value="">— কেউ না —</option>
             {staff.map((s) => (
               <option key={s.id} value={s.id}>{s.full_name || s.username}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="e-priority" className={labelCls}>গুরুত্ব</label>
-          <select id="e-priority" value={form.priority} onChange={(e) => set('priority', e.target.value)} className={`${inputCls} bg-white`}>
+          <Select id="e-priority" value={form.priority} onChange={(e) => set('priority', e.target.value)} className="bg-base-100">
             <option value="normal">সাধারণ / Normal</option>
             <option value="urgent">জরুরি / Urgent</option>
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="e-fee" className={labelCls}>নেওয়া ফি (৳)</label>
-          <input id="e-fee" type="number" min="0" step="0.01" value={form.feeCharged} onChange={(e) => set('feeCharged', e.target.value)} className={inputCls} />
+          <Input id="e-fee" type="number" min="0" step="0.01" value={form.feeCharged} onChange={(e) => set('feeCharged', e.target.value)} className={inputCls} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="e-notes" className={labelCls}>নোট</label>
-          <textarea id="e-notes" rows={3} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={inputCls} />
+          <Textarea id="e-notes" rows={3} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={inputCls} />
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy !== null} className="rounded-lg bg-teal-700 px-5 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+        <ActionButton type="submit" disabled={busy !== null} className="btn btn-primary">
           {busy === 'save' ? 'সংরক্ষণ হচ্ছে…' : 'পরিবর্তন সংরক্ষণ করুন'}
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
           type="button"
           onClick={onDelete}
           disabled={busy !== null}
-          className="rounded-lg border border-red-300 px-4 py-2.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+          variant="danger-soft"
         >
           {busy === 'delete' ? 'মুছে ফেলা হচ্ছে…' : 'গ্রাহক মুছুন'}
-        </button>
+        </ActionButton>
       </div>
     </form>
   );

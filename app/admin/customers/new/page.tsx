@@ -19,10 +19,10 @@ export default async function NewCustomerPage() {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <a href="/admin/customers" className="text-sm text-slate-500 hover:underline">← গ্রাহক তালিকা</a>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">নতুন গ্রাহক / New customer</h1>
+        <a href="/admin/customers" className="text-sm text-base-content/60 hover:underline">← গ্রাহক তালিকা</a>
+        <h1 className="mt-2 text-2xl font-bold text-base-content">নতুন গ্রাহক / New customer</h1>
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="card border border-base-300 bg-base-100 p-6 shadow-sm">
         <CustomerCreateForm services={services} staff={staff} />
       </div>
     </div>

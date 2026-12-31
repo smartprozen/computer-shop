@@ -59,8 +59,8 @@ export default async function SecurityPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">নিরাপত্তা ইঞ্জিন / Security</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-base-content">নিরাপত্তা ইঞ্জিন / Security</h1>
+        <p className="mt-1 text-sm text-base-content/60">
           IP হোয়াইটলিস্ট ও ব্লক, ডিভাইস ব্লক, লাইভ পরিসংখ্যান। হোয়াইটলিস্ট থাকলে সেই IP ব্লক নিয়ম এড়িয়ে যাবে। 127.0.0.1 সর্বদা অনুমোদিত।
         </p>
       </div>

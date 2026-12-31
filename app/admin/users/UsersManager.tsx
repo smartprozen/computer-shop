@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { ActionButton } from '@/components/ui/action-button';
 
 export type UserItem = {
   id: number;
@@ -29,15 +32,14 @@ const ROLE_OPTIONS = [
 
 const ROLE_CLS: Record<string, string> = {
   SUPER_ADMIN: 'bg-purple-100 text-purple-800',
-  MANAGER: 'bg-sky-100 text-sky-800',
-  OPERATOR: 'bg-teal-100 text-teal-800',
-  VIEWER: 'bg-slate-100 text-slate-700',
-  CUSTOMER: 'bg-amber-100 text-amber-800',
+  MANAGER: 'badge badge-info',
+  OPERATOR: 'badge badge-primary',
+  VIEWER: 'bg-base-200 text-base-content/80',
+  CUSTOMER: 'badge badge-warning',
 };
 
-const inputCls =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100';
-const labelCls = 'mb-1 block text-xs font-medium text-slate-600';
+const inputCls = 'w-full';
+const labelCls = 'mb-1 block text-sm font-medium text-base-content/70';
 
 export default function UsersManager({ initialUsers, currentUserId }: { initialUsers: UserItem[]; currentUserId: number }) {
   const [users, setUsers] = useState<UserItem[]>(initialUsers);
@@ -173,14 +175,14 @@ export default function UsersManager({ initialUsers, currentUserId }: { initialU
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">মোট {users.length} টি অ্যাকাউন্ট</p>
-        <button
+        <p className="text-sm text-base-content/60">মোট {users.length} টি অ্যাকাউন্ট</p>
+        <ActionButton
           type="button"
           onClick={() => setShowCreate((v) => !v)}
-          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+          className="btn btn-primary btn-sm"
         >
           {showCreate ? 'ফর্ম বন্ধ করুন' : '+ নতুন কর্মী'}
-        </button>
+        </ActionButton>
       </div>
 
       {message ? (
@@ -188,8 +190,8 @@ export default function UsersManager({ initialUsers, currentUserId }: { initialU
           role="status"
           className={
             message.kind === 'ok'
-              ? 'rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800'
-              : 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+              ? 'alert alert-success'
+              : 'alert alert-error'
           }
         >
           {message.text}
@@ -197,55 +199,55 @@ export default function UsersManager({ initialUsers, currentUserId }: { initialU
       ) : null}
 
       {showCreate ? (
-        <form onSubmit={onCreate} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-semibold text-slate-900">নতুন কর্মী অ্যাকাউন্ট</h2>
+        <form onSubmit={onCreate} className="space-y-3 card border border-base-300 bg-base-100 p-5 shadow-sm">
+          <h2 className="font-semibold text-base-content">নতুন কর্মী অ্যাকাউন্ট</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label htmlFor="u-username" className={labelCls}>ইউজারনেম *</label>
-              <input id="u-username" required value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} autoComplete="off" />
+              <Input id="u-username" required value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} autoComplete="off" />
             </div>
             <div>
               <label htmlFor="u-fullname" className={labelCls}>পূর্ণ নাম</label>
-              <input id="u-fullname" value={createForm.fullName} onChange={(e) => setCreateForm({ ...createForm, fullName: e.target.value })} className={inputCls} />
+              <Input id="u-fullname" value={createForm.fullName} onChange={(e) => setCreateForm({ ...createForm, fullName: e.target.value })} className={inputCls} />
             </div>
             <div>
               <label htmlFor="u-email" className={labelCls}>ইমেইল</label>
-              <input id="u-email" type="email" value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} className={inputCls} />
+              <Input id="u-email" type="email" value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} className={inputCls} />
             </div>
             <div>
               <label htmlFor="u-phone" className={labelCls}>মোবাইল</label>
-              <input id="u-phone" value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} className={inputCls} />
+              <Input id="u-phone" value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} className={inputCls} />
             </div>
             <div>
               <label htmlFor="u-role" className={labelCls}>ভূমিকা *</label>
-              <select id="u-role" value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })} className={`${inputCls} bg-white`}>
+              <Select id="u-role" value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })} className="bg-base-100">
                 {ROLE_OPTIONS.filter((r) => r.value !== 'CUSTOMER').map((r) => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label htmlFor="u-password" className={labelCls}>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর) *</label>
-              <input id="u-password" type="password" required minLength={8} value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} className={inputCls} autoComplete="new-password" />
+              <Input id="u-password" type="password" required minLength={8} value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} className={inputCls} autoComplete="new-password" />
             </div>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" checked={createForm.mustChangePassword} onChange={(e) => setCreateForm({ ...createForm, mustChangePassword: e.target.checked })} className="h-4 w-4 accent-teal-700" />
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-base-content/80">
+            <input type="checkbox" checked={createForm.mustChangePassword} onChange={(e) => setCreateForm({ ...createForm, mustChangePassword: e.target.checked })} className="h-4 w-4 accent-primary" />
             প্রথম লগইনে পাসওয়ার্ড বদলাতে বাধ্য করুন
           </label>
           <div className="flex gap-3">
-            <button type="submit" disabled={creating} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+            <ActionButton type="submit" disabled={creating} className="btn btn-primary btn-sm">
               {creating ? 'তৈরি হচ্ছে…' : 'তৈরি করুন'}
-            </button>
-            <button type="button" onClick={() => setShowCreate(false)} className="text-sm text-slate-500 hover:underline">বাতিল</button>
+            </ActionButton>
+            <ActionButton type="button" onClick={() => setShowCreate(false)} className="btn btn-ghost btn-sm">বাতিল</ActionButton>
           </div>
         </form>
       ) : null}
 
-      <p className="text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <p className="text-xs text-base-content/50 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
+      <div className="card overflow-x-auto border border-base-300 bg-base-100 shadow-sm">
         <table className="w-full min-w-[860px] text-left text-sm">
-          <thead className="bg-slate-50 text-slate-500">
+          <thead className="bg-base-200 text-base-content/60">
             <tr>
               <th className="px-4 py-3 font-medium">ব্যবহারকারী</th>
               <th className="px-4 py-3 font-medium">ভূমিকা</th>
@@ -257,67 +259,67 @@ export default function UsersManager({ initialUsers, currentUserId }: { initialU
           </thead>
           <tbody>
             {users.map((u) => (
-              <tr key={u.id} className="border-t border-slate-100 align-top">
+              <tr key={u.id} className="border-t border-base-200 align-top">
                 <td className="px-4 py-2.5">
-                  <p className="font-medium text-slate-900">
-                    {u.username} {u.id === currentUserId ? <span className="ml-1 rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-medium text-teal-800">আপনি</span> : null}
+                  <p className="font-medium text-base-content">
+                    {u.username} {u.id === currentUserId ? <span className="ml-1 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">আপনি</span> : null}
                   </p>
-                  <p className="text-xs text-slate-500">{u.full_name || '—'} {u.email ? `· ${u.email}` : ''}</p>
-                  <p className="text-[11px] text-slate-400">{u.auth_provider === 'google' ? 'Google অ্যাকাউন্ট' : 'লোকাল লগইন'}{u.must_change_password === 1 ? ' · পাসওয়ার্ড বদলানো বাকি' : ''}</p>
+                  <p className="text-xs text-base-content/60">{u.full_name || '—'} {u.email ? `· ${u.email}` : ''}</p>
+                  <p className="text-[11px] text-base-content/50">{u.auth_provider === 'google' ? 'Google অ্যাকাউন্ট' : 'লোকাল লগইন'}{u.must_change_password === 1 ? ' · পাসওয়ার্ড বদলানো বাকি' : ''}</p>
                 </td>
                 <td className="px-4 py-2.5">
-                  <select
+                  <Select
                     value={u.role}
                     disabled={busyId === u.id}
                     onChange={(e) => onChangeRole(u, e.target.value)}
-                    className={`rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs ${ROLE_CLS[u.role] ?? ''}`}
+                    className={`min-w-[150px] rounded-lg border border-base-300 bg-base-100 px-2 py-1 text-xs ${ROLE_CLS[u.role] ?? ''}`}
                     aria-label={`${u.username} এর ভূমিকা`}
                   >
                     {ROLE_OPTIONS.map((r) => (
                       <option key={r.value} value={r.value}>{r.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </td>
                 <td className="px-4 py-2.5">
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${u.is_active === 1 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${u.is_active === 1 ? 'badge badge-success' : 'badge badge-error'}`}>
                     {u.is_active === 1 ? 'সক্রিয়' : 'নিষ্ক্রিয় / ব্লকড'}
                   </span>
                 </td>
-                <td className="px-4 py-2.5 text-xs text-slate-600">{u.active_sessions}</td>
-                <td className="px-4 py-2.5 text-xs text-slate-500">
+                <td className="px-4 py-2.5 text-xs text-base-content/70">{u.active_sessions}</td>
+                <td className="px-4 py-2.5 text-xs text-base-content/60">
                   {u.last_login_at ? u.last_login_at.replace('T', ' ').slice(0, 16) : '—'}
                   {u.last_login_ip ? <span className="block font-mono text-[10px]">{u.last_login_ip}</span> : null}
                 </td>
                 <td className="px-4 py-2.5">
                   <div className="flex flex-wrap gap-1.5">
-                    <button type="button" disabled={busyId === u.id || u.id === currentUserId} onClick={() => onToggleActive(u)} className="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                    <ActionButton type="button" disabled={busyId === u.id || u.id === currentUserId} onClick={() => onToggleActive(u)} className="btn btn-outline btn-xs">
                       {u.is_active === 1 ? 'ব্লক করুন' : 'সক্রিয় করুন'}
-                    </button>
-                    <button type="button" disabled={busyId === u.id || u.active_sessions === 0} onClick={() => onRevoke(u)} className="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                    </ActionButton>
+                    <ActionButton type="button" disabled={busyId === u.id || u.active_sessions === 0} onClick={() => onRevoke(u)} className="btn btn-outline btn-xs">
                       সেশন বাতিল
-                    </button>
-                    <button type="button" disabled={busyId === u.id} onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPwd(''); }} className="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                    </ActionButton>
+                    <ActionButton type="button" disabled={busyId === u.id} onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPwd(''); }} className="btn btn-outline btn-xs">
                       পাসওয়ার্ড রিসেট
-                    </button>
+                    </ActionButton>
                     {u.id !== currentUserId ? (
-                      <button type="button" disabled={busyId === u.id} onClick={() => onDelete(u)} className="rounded-lg border border-red-300 px-2 py-1 text-[11px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-40">
+                      <ActionButton type="button" disabled={busyId === u.id} onClick={() => onDelete(u)} className="btn btn-outline btn-error btn-xs">
                         মুছুন
-                      </button>
+                      </ActionButton>
                     ) : null}
                   </div>
                   {resetFor === u.id ? (
                     <div className="mt-2 flex items-center gap-1.5">
-                      <input
+                      <Input
                         type="password"
                         value={resetPwd}
                         onChange={(e) => setResetPwd(e.target.value)}
                         placeholder="নতুন পাসওয়ার্ড (৮+)"
-                        className="w-40 rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                        className="text-xs"
                         autoComplete="new-password"
                       />
-                      <button type="button" disabled={busyId === u.id} onClick={() => onResetPassword(u)} className="rounded-lg bg-teal-700 px-2 py-1 text-[11px] font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+                      <ActionButton type="button" disabled={busyId === u.id} onClick={() => onResetPassword(u)} className="btn btn-primary btn-xs">
                         সেট করুন
-                      </button>
+                      </ActionButton>
                     </div>
                   ) : null}
                 </td>

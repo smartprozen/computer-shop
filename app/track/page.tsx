@@ -5,6 +5,11 @@ import SiteHeader from '@/components/site/SiteHeader';
 import { getAuthFromCookies } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { getShopSettings } from '@/lib/shop';
+import { Input } from '@/components/ui/input';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,20 +65,20 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
   const currentStep = row ? (STATUS_ORDER[row.status] ?? 0) : -1;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-base-200">
       <SiteHeader shop={shop} signedIn={Boolean(auth)} />
       <main className="mx-auto max-w-2xl px-4 py-10">
-        <Link href="/" className="text-sm text-slate-500 hover:text-slate-800">
+        <Link href="/" className="text-sm text-base-content/60 hover:text-base-content">
           ← হোম
         </Link>
-        <h1 className="bn mt-3 text-3xl font-bold text-slate-900">আবেদন ট্র্যাক করুন</h1>
-        <p className="bn mt-2 text-slate-600">আবেদনের সময় পাওয়া ট্র্যাকিং টোকেন লিখুন।</p>
+        <h1 className="bn mt-3 text-3xl font-bold text-base-content">আবেদন ট্র্যাক করুন</h1>
+        <p className="bn mt-2 text-base-content/70">আবেদনের সময় পাওয়া ট্র্যাকিং টোকেন লিখুন।</p>
 
         <form method="GET" action="/track" className="mt-5 flex flex-col gap-2 sm:flex-row">
           <label htmlFor="token" className="sr-only">
             ট্র্যাকিং টোকেন
           </label>
-          <input
+          <Input
             id="token"
             name="token"
             defaultValue={token}
@@ -81,52 +86,48 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
             minLength={6}
             maxLength={40}
             placeholder="যেমন: A1b2C3d4E5f6"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-mono outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+            className="font-mono"
             autoComplete="off"
           />
-          <button
-            type="submit"
-            className="bn shrink-0 rounded-lg px-5 py-2.5 font-medium text-white hover:opacity-90"
-            style={{ backgroundColor: shop.accent }}
-          >
+          <Button type="submit" className="bn shrink-0" style={{ backgroundColor: shop.accent }}>
             খুঁজুন
-          </button>
+          </Button>
         </form>
 
         {token && !row ? (
-          <div className="bn mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+          <Alert variant="destructive" className="bn mt-6">
             এই টোকেনে কোনো আবেদন পাওয়া যায়নি। টোকেন হুবহু লিখেছেন কি না দেখুন।
-          </div>
+          </Alert>
         ) : null}
 
         {row ? (
-          <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <Card className="mt-6 p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">ট্র্যাকিং টোকেন</p>
-                <p className="font-mono text-lg font-bold text-slate-900">{row.token}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">ট্র্যাকিং টোকেন</p>
+                <p className="font-mono text-lg font-bold text-base-content">{row.token}</p>
               </div>
-              <span className="bn rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
+              <Badge className="bn font-semibold">
                 {STATUS_STEPS.find((s) => s.key === row!.status)?.bn ?? row.status}
-              </span>
+              </Badge>
             </div>
 
             <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="bn text-slate-500">নাম</dt>
-                <dd className="bn font-medium text-slate-900">{row.name}</dd>
+                <dt className="bn text-base-content/60">নাম</dt>
+                <dd className="bn font-medium text-base-content">{row.name}</dd>
               </div>
               <div>
-                <dt className="bn text-slate-500">মোবাইল</dt>
-                <dd className="font-mono text-slate-900">{maskPhone(row.phone)}</dd>
+                <dt className="bn text-base-content/60">মোবাইল</dt>
+                <dd className="font-mono text-base-content">{maskPhone(row.phone)}</dd>
               </div>
               <div>
-                <dt className="bn text-slate-500">সেবা</dt>
-                <dd className="bn font-medium text-slate-900">{row.service_bn ?? 'সাধারণ জিজ্ঞাসা'}</dd>
+                <dt className="bn text-base-content/60">সেবা</dt>
+                <dd className="bn font-medium text-base-content">{row.service_bn ?? 'সাধারণ জিজ্ঞাসা'}</dd>
               </div>
               <div>
-                <dt className="bn text-slate-500">জমার সময়</dt>
-                <dd className="text-slate-900">{row.created_at.replace('T', ' ').slice(0, 16)} UTC</dd>
+                <dt className="bn text-base-content/60">জমার সময়</dt>
+                <dd className="text-base-content">{row.created_at.replace('T', ' ').slice(0, 16)} UTC</dd>
               </div>
             </dl>
 
@@ -137,14 +138,14 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
                   <li key={s.key} className="flex items-start gap-3">
                     <span
                       className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        done ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-500'
+                        done ? 'bg-primary text-white' : 'bg-base-300 text-base-content/60'
                       }`}
                     >
                       {i + 1}
                     </span>
                     <div>
-                      <p className={`bn text-sm font-medium ${done ? 'text-slate-900' : 'text-slate-400'}`}>{s.bn}</p>
-                      <p className="text-xs text-slate-400">{s.en}</p>
+                      <p className={`bn text-sm font-medium ${done ? 'text-base-content' : 'text-base-content/50'}`}>{s.bn}</p>
+                      <p className="text-xs text-base-content/50">{s.en}</p>
                     </div>
                   </li>
                 );
@@ -152,16 +153,16 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
             </ol>
 
             {row.status === 'NEW' ? (
-              <p className="bn mt-5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <p className="bn mt-5 rounded-lg bg-base-200 px-3 py-2 text-xs text-base-content/70">
                 আবেদন জমা হয়েছে। দোকান থেকে যোগাযোগ করতে কিছুটা সময় লাগতে পারে। জরুরি হলে সরাসরি ফোন করুন।
               </p>
             ) : null}
-          </section>
+          </Card>
         ) : null}
 
-        <p className="bn mt-6 text-center text-sm text-slate-500">
+        <p className="bn mt-6 text-center text-sm text-base-content/60">
           টোকেন হারিয়ে গেছে?{' '}
-          <Link href="/request" className="text-teal-700 hover:underline">
+          <Link href="/request" className="text-primary hover:underline">
             নতুন আবেদন পাঠান
           </Link>{' '}
           অথবা দোকানে যোগাযোগ করুন।

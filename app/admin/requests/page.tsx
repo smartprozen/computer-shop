@@ -3,6 +3,9 @@ import { REQUEST_STATUS_LABELS, type RequestStatus } from '@/lib/crm';
 import { getDb } from '@/lib/db';
 import { hasPermission } from '@/lib/permissions';
 import RequestsManager, { type RequestItem } from './RequestsManager';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'আবেদন তালিকা — অ্যাডমিন' };
@@ -51,28 +54,28 @@ export default async function RequestsPage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">ওয়েবসাইট আবেদন / Service requests</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-base-content">ওয়েবসাইট আবেদন / Service requests</h1>
+        <p className="mt-1 text-sm text-base-content/60">
           নতুন: {counts.NEW ?? 0} · যোগাযোগ: {counts.CONTACTED ?? 0} · গৃহীত: {counts.CONVERTED ?? 0} · বন্ধ: {counts.CLOSED ?? 0}
         </p>
       </div>
 
-      <form method="GET" action="/admin/requests" className="flex flex-wrap items-end gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <form method="GET" action="/admin/requests" className="flex flex-wrap items-end gap-2 rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
         <div className="min-w-[200px] flex-1">
-          <label htmlFor="q" className="mb-1 block text-xs font-medium text-slate-600">খুঁজুন (নাম, ফোন, টোকেন)</label>
-          <input id="q" name="q" defaultValue={q} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600" />
+          <label htmlFor="q" className="mb-1 block text-xs font-medium text-base-content/70">খুঁজুন (নাম, ফোন, টোকেন)</label>
+          <Input id="q" name="q" defaultValue={q} className="text-sm" />
         </div>
         <div>
-          <label htmlFor="status" className="mb-1 block text-xs font-medium text-slate-600">স্ট্যাটাস</label>
-          <select id="status" name="status" defaultValue={status} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label htmlFor="status" className="mb-1 block text-xs font-medium text-base-content/70">স্ট্যাটাস</label>
+          <Select id="status" name="status" defaultValue={status} className="text-sm">
             <option value="">সব</option>
             {(Object.keys(REQUEST_STATUS_LABELS) as RequestStatus[]).map((s) => (
               <option key={s} value={s}>{REQUEST_STATUS_LABELS[s]}</option>
             ))}
-          </select>
+          </Select>
         </div>
-        <button type="submit" className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900">ফিল্টার</button>
-        <a href="/admin/requests" className="text-sm text-slate-500 hover:underline">রিসেট</a>
+        <Button type="submit" variant="secondary" size="sm">ফিল্টার</Button>
+        <a href="/admin/requests" className="text-sm text-base-content/60 hover:underline">রিসেট</a>
       </form>
 
       <RequestsManager initialRequests={rows} canWrite={canWrite} />

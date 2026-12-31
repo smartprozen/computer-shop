@@ -71,26 +71,26 @@ export default async function CustomerDetailPage({ params }: ParamProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/admin/customers" className="text-sm text-slate-500 hover:underline">← গ্রাহক তালিকা</Link>
-          <h1 className="mt-2 flex flex-wrap items-center gap-3 text-2xl font-bold text-slate-900">
+          <Link href="/admin/customers" className="text-sm text-base-content/60 hover:underline">← গ্রাহক তালিকা</Link>
+          <h1 className="mt-2 flex flex-wrap items-center gap-3 text-2xl font-bold text-base-content">
             <span>{customer.name}</span>
-            <span className="font-mono text-base font-medium text-slate-500">{customer.code}</span>
+            <span className="font-mono text-base font-medium text-base-content/60">{customer.code}</span>
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            স্ট্যাটাস: <span className="bn font-medium text-slate-800">{CUSTOMER_STATUS_LABELS[customer.status]}</span>
+          <p className="mt-1 text-sm text-base-content/60">
+            স্ট্যাটাস: <span className="bn font-medium text-base-content">{CUSTOMER_STATUS_LABELS[customer.status]}</span>
             {customer.service_bn ? <span> · সেবা: <span className="bn">{customer.service_bn}</span></span> : null}
             {customer.assigned_name ? <span> · দায়িত্বে: {customer.assigned_name}</span> : null}
           </p>
         </div>
-        <div className="text-right text-xs text-slate-500">
+        <div className="text-right text-xs text-base-content/60">
           <p>তৈরি: {String(customer.created_at).replace('T', ' ').slice(0, 16)}</p>
           <p>হালনাগাদ: {String(customer.updated_at).replace('T', ' ').slice(0, 16)}</p>
         </div>
       </div>
 
       {canWrite ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">গ্রাহকের তথ্য ও স্ট্যাটাস</h2>
+        <section className="card border border-base-300 bg-base-100 p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold text-base-content">গ্রাহকের তথ্য ও স্ট্যাটাস</h2>
           <CustomerEditForm
             customer={{
               id: customer.id,
@@ -114,39 +114,39 @@ export default async function CustomerDetailPage({ params }: ParamProps) {
           />
         </section>
       ) : (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="card border border-base-300 bg-base-100 p-6 shadow-sm">
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-slate-500">মোবাইল</dt><dd className="font-mono text-slate-900">{customer.phone}</dd></div>
-            <div><dt className="text-slate-500">বিকল্প মোবাইল</dt><dd className="font-mono text-slate-900">{customer.alt_phone || '—'}</dd></div>
-            <div><dt className="text-slate-500">ইমেইল</dt><dd className="text-slate-900">{customer.email || '—'}</dd></div>
-            <div><dt className="text-slate-500">ঠিকানা</dt><dd className="text-slate-900">{customer.address || '—'}</dd></div>
-            <div><dt className="text-slate-500">পরিচয়পত্র</dt><dd className="text-slate-900">{customer.id_ref_type} {customer.id_ref_number}</dd></div>
-            <div><dt className="text-slate-500">ফি</dt><dd className="text-slate-900">৳{customer.fee_charged}</dd></div>
-            <div className="sm:col-span-2"><dt className="text-slate-500">নোট</dt><dd className="whitespace-pre-line text-slate-900">{customer.notes || '—'}</dd></div>
+            <div><dt className="text-base-content/60">মোবাইল</dt><dd className="font-mono text-base-content">{customer.phone}</dd></div>
+            <div><dt className="text-base-content/60">বিকল্প মোবাইল</dt><dd className="font-mono text-base-content">{customer.alt_phone || '—'}</dd></div>
+            <div><dt className="text-base-content/60">ইমেইল</dt><dd className="text-base-content">{customer.email || '—'}</dd></div>
+            <div><dt className="text-base-content/60">ঠিকানা</dt><dd className="text-base-content">{customer.address || '—'}</dd></div>
+            <div><dt className="text-base-content/60">পরিচয়পত্র</dt><dd className="text-base-content">{customer.id_ref_type} {customer.id_ref_number}</dd></div>
+            <div><dt className="text-base-content/60">ফি</dt><dd className="text-base-content">৳{customer.fee_charged}</dd></div>
+            <div className="sm:col-span-2"><dt className="text-base-content/60">নোট</dt><dd className="whitespace-pre-line text-base-content">{customer.notes || '—'}</dd></div>
           </dl>
         </section>
       )}
 
       {canFiles ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-1 text-lg font-semibold text-slate-900">ফাইল ও ফোল্ডার ভল্ট / File &amp; folder vault</h2>
-          <p className="mb-4 text-xs text-slate-500">লিংক শুধু staff খুলতে পারেন। প্রতিটি ওপেন অডিট লগে যায়।</p>
+        <section className="card border border-base-300 bg-base-100 p-6 shadow-sm">
+          <h2 className="mb-1 text-lg font-semibold text-base-content">ফাইল ও ফোল্ডার ভল্ট / File &amp; folder vault</h2>
+          <p className="mb-4 text-xs text-base-content/60">লিংক শুধু staff খুলতে পারেন। প্রতিটি ওপেন অডিট লগে যায়।</p>
           <VaultLinkManager customerId={customer.id} initialLinks={links} />
         </section>
       ) : null}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">কাজের ইতিহাস / Activity</h2>
+      <section className="card border border-base-300 bg-base-100 p-6 shadow-sm">
+        <h2 className="mb-4 text-lg font-semibold text-base-content">কাজের ইতিহাস / Activity</h2>
         {activity.length === 0 ? (
-          <p className="text-sm text-slate-500">কোনো ইতিহাস নেই।</p>
+          <p className="text-sm text-base-content/60">কোনো ইতিহাস নেই।</p>
         ) : (
           <ol className="space-y-2 text-sm">
             {activity.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-slate-100 pb-2 last:border-0">
-                <span className="font-mono text-xs text-slate-400">{a.created_at.replace('T', ' ').slice(0, 19)}</span>
-                <span className="font-mono text-xs text-teal-700">{a.action}</span>
-                <span className="bn text-slate-700">{a.detail}</span>
-                {a.actor_username ? <span className="text-xs text-slate-400">— {a.actor_username}</span> : null}
+              <li key={a.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-base-200 pb-2 last:border-0">
+                <span className="font-mono text-xs text-base-content/50">{a.created_at.replace('T', ' ').slice(0, 19)}</span>
+                <span className="font-mono text-xs text-primary">{a.action}</span>
+                <span className="bn text-base-content/80">{a.detail}</span>
+                {a.actor_username ? <span className="text-xs text-base-content/50">— {a.actor_username}</span> : null}
               </li>
             ))}
           </ol>

@@ -1,6 +1,10 @@
 import { requirePageAuth } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { hasPermission, ROLE_LABELS, type Role } from '@/lib/permissions';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,80 +57,72 @@ export default async function AdminDashboard({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">অ্যাডমিন ড্যাশবোর্ড</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-base-content">অ্যাডমিন ড্যাশবোর্ড</h1>
+        <p className="mt-1 text-sm text-base-content/60">
           স্বাগতম, {auth.user.full_name || auth.user.username} ({ROLE_LABELS[auth.user.role as Role]})
         </p>
       </div>
 
       {params.error === 'forbidden' ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <Alert variant="destructive">
           এই পেজে আপনার অনুমতি নেই। / You do not have permission to open that page.
-        </div>
+        </Alert>
       ) : null}
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-            <p className="bn text-xs text-slate-500 sm:text-sm">{s.label}</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">{s.value}</p>
-          </div>
+          <Card key={s.label} className="p-4 sm:p-5">
+            <p className="bn text-xs text-base-content/60 sm:text-sm">{s.label}</p>
+            <p className="mt-2 text-2xl font-bold text-base-content sm:text-3xl">{s.value}</p>
+          </Card>
         ))}
       </section>
 
       {quickActions.length > 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">দ্রুত অ্যাকশন / Quick actions</h2>
+        <Card className="p-5">
+          <h2 className="text-lg font-semibold text-base-content">দ্রুত অ্যাকশন / Quick actions</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {quickActions.map((a, i) => (
-              <a
-                key={a.href}
-                href={a.href}
-                className={
-                  i === 0
-                    ? 'rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800'
-                    : 'rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50'
-                }
-              >
-                {a.label}
-              </a>
+              <Button key={a.href} asChild variant={i === 0 ? 'default' : 'outline'} size="sm">
+                <a href={a.href} className="bn">{a.label}</a>
+              </Button>
             ))}
           </div>
-        </section>
+        </Card>
       ) : null}
 
       {recent.length > 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">সাম্প্রতিক অডিট লগ</h2>
+            <h2 className="text-lg font-semibold text-base-content">সাম্প্রতিক অডিট লগ</h2>
             {hasPermission(auth.user.role, 'audit:read') ? (
-              <a href="/admin/audit" className="text-sm text-teal-700 hover:underline">সব দেখুন →</a>
+              <a href="/admin/audit" className="text-sm text-primary hover:underline">সব দেখুন →</a>
             ) : null}
           </div>
-          <p className="mt-3 text-xs text-slate-400 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
-          <div className="mt-2 overflow-x-auto sm:mt-3">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-4 font-medium">সময়</th>
-                  <th className="py-2 pr-4 font-medium">ব্যবহারকারী</th>
-                  <th className="py-2 pr-4 font-medium">কাজ</th>
-                  <th className="py-2 font-medium">IP</th>
-                </tr>
-              </thead>
-              <tbody>
+          <p className="mt-3 text-xs text-base-content/50 sm:hidden">টেবিল বাঁয়ে-ডানে স্ক্রল করুন →</p>
+          <div className="mt-2 sm:mt-3">
+            <Table className="min-w-[520px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="py-2 pr-4">সময়</TableHead>
+                  <TableHead className="py-2 pr-4">ব্যবহারকারী</TableHead>
+                  <TableHead className="py-2 pr-4">কাজ</TableHead>
+                  <TableHead className="py-2">IP</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {recent.map((r) => (
-                  <tr key={r.id} className="border-b border-slate-100 last:border-0">
-                    <td className="whitespace-nowrap py-2 pr-4 text-slate-500">{r.created_at.replace('T', ' ').slice(0, 19)}</td>
-                    <td className="py-2 pr-4">{r.actor_label || '—'}</td>
-                    <td className="py-2 pr-4 font-mono text-xs">{r.action}</td>
-                    <td className="py-2 font-mono text-xs">{r.ip}</td>
-                  </tr>
+                  <TableRow key={r.id}>
+                    <TableCell className="whitespace-nowrap py-2 pr-4 text-base-content/60">{r.created_at.replace('T', ' ').slice(0, 19)}</TableCell>
+                    <TableCell className="py-2 pr-4">{r.actor_label || '—'}</TableCell>
+                    <TableCell className="py-2 pr-4 font-mono text-xs">{r.action}</TableCell>
+                    <TableCell className="py-2 font-mono text-xs">{r.ip}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
+        </Card>
       ) : null}
     </div>
   );

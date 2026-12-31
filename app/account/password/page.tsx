@@ -19,13 +19,13 @@ export default async function PasswordPage({
   const homePath = isStaff(auth.user.role) ? '/admin' : '/';
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-slate-50 px-4 py-10">
-      <a href="/" className="bn text-2xl font-bold text-teal-700">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-base-200 px-4 py-10">
+      <a href="/" className="bn text-2xl font-bold text-primary">
         {shopName}
       </a>
       <div className="text-center">
-        <h1 className="text-xl font-semibold text-slate-900">পাসওয়ার্ড পরিবর্তন / Change password</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-semibold text-base-content">পাসওয়ার্ড পরিবর্তন / Change password</h1>
+        <p className="mt-1 text-sm text-base-content/60">
           {auth.user.full_name || auth.user.username} · {auth.user.role}
         </p>
       </div>

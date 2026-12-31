@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Textarea } from '@/components/ui/textarea';
+import { ActionButton } from '@/components/ui/action-button';
 
 export default function BackupManager() {
   const [jsonText, setJsonText] = useState('');
@@ -42,53 +44,53 @@ export default function BackupManager() {
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">ডাউনলোড / Download</h2>
+        <h2 className="text-lg font-semibold text-base-content">ডাউনলোড / Download</h2>
         <div className="flex flex-wrap gap-3">
           <a
             href="/api/backup/export?format=sqlite"
-            className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+            className="btn btn-primary btn-sm"
           >
             SQLite ব্যাকআপ ডাউনলোড (.sqlite)
           </a>
           <a
             href="/api/backup/export?format=json"
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="btn btn-outline btn-sm"
           >
             কনফিগারেশন JSON ডাউনলোড
           </a>
         </div>
-        <p className="text-xs text-slate-500">SQLite ফাইলে সব ডেটা থাকে (গ্রাহক, ভল্ট লিংক, অডিট লগ, সেটিংস)। নিরাপদ স্থানে রাখুন।</p>
+        <p className="text-xs text-base-content/60">SQLite ফাইলে সব ডেটা থাকে (গ্রাহক, ভল্ট লিংক, অডিট লগ, সেটিংস)। নিরাপদ স্থানে রাখুন।</p>
       </section>
 
-      <section className="space-y-3 border-t border-slate-200 pt-5">
-        <h2 className="text-lg font-semibold text-slate-900">কনফিগারেশন ইমপোর্ট / Import settings</h2>
-        <p className="text-xs text-slate-500">
+      <section className="space-y-3 border-t border-base-300 pt-5">
+        <h2 className="text-lg font-semibold text-base-content">কনফিগারেশন ইমপোর্ট / Import settings</h2>
+        <p className="text-xs text-base-content/60">
           আগে ডাউনলোড করা কনফিগারেশন JSON আপলোড করুন বা নিচে পেস্ট করুন। শুধু দোকানের সেটিংস (নাম, ফোন, ঠিকানা, রঙ, রক্ষণাবেক্ষণ মোড ইত্যাদি) পরিবর্তন হবে।
         </p>
         <form onSubmit={onImport} className="space-y-3">
-          <input type="file" accept="application/json,.json" onChange={onFile} className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700" />
-          <textarea
+          <input type="file" accept="application/json,.json" onChange={onFile} className="block w-full text-sm text-base-content/70 file:mr-3 file:rounded-lg file:border-0 file:bg-base-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-base-content/80" />
+          <Textarea
             rows={6}
             value={jsonText}
             onChange={(e) => setJsonText(e.target.value)}
             placeholder='{"settings": {"shop_name": "কম্পিউটার শপ"}}'
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-teal-600"
+            className="font-mono text-xs"
           />
           {message ? (
             <div
               role="status"
               className={
                 message.kind === 'ok'
-                  ? 'rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800'
-                  : 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+                  ? 'alert alert-success'
+                  : 'alert alert-error'
               }
             >
               {message.text}
             </div>
           ) : null}
-          <button type="submit" disabled={busy || !jsonText.trim()} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50">
+          <ActionButton type="submit" disabled={busy || !jsonText.trim()} className="btn btn-neutral btn-sm">
             {busy ? 'ইমপোর্ট হচ্ছে…' : 'সেটিংস ইমপোর্ট করুন'}
-          </button>
+          </ActionButton>
         </form>
       </section>
     </div>

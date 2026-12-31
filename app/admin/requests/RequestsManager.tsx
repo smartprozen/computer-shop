@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/client';
+import { Select } from '@/components/ui/select';
+import { ActionButton } from '@/components/ui/action-button';
 
 export type RequestItem = {
   id: number;
@@ -27,10 +29,10 @@ const STATUS_OPTIONS = [
 ];
 
 const STATUS_CLS: Record<string, string> = {
-  NEW: 'bg-sky-100 text-sky-800',
-  CONTACTED: 'bg-amber-100 text-amber-800',
-  CONVERTED: 'bg-green-100 text-green-800',
-  CLOSED: 'bg-slate-200 text-slate-600',
+  NEW: 'badge badge-info',
+  CONTACTED: 'badge badge-warning',
+  CONVERTED: 'badge badge-success',
+  CLOSED: 'badge badge-neutral',
 };
 
 export default function RequestsManager({
@@ -62,7 +64,7 @@ export default function RequestsManager({
 
   if (requests.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center text-slate-500 shadow-sm">
+      <div className="card border border-base-300 bg-base-100 px-4 py-10 text-center text-base-content/60 shadow-sm">
         কোনো আবেদন পাওয়া যায়নি।
       </div>
     );
@@ -71,54 +73,54 @@ export default function RequestsManager({
   return (
     <div className="space-y-3">
       {requests.map((r) => (
-        <article key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <article key={r.id} className="card border border-base-300 bg-base-100 p-4 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-semibold text-slate-900">{r.name}</span>
-                <span className="font-mono text-xs text-slate-500">{r.phone}</span>
-                {r.email ? <span className="text-xs text-slate-500">{r.email}</span> : null}
-                <span className={`bn rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_CLS[r.status] ?? 'bg-slate-100 text-slate-600'}`}>
+                <span className="font-semibold text-base-content">{r.name}</span>
+                <span className="font-mono text-xs text-base-content/60">{r.phone}</span>
+                {r.email ? <span className="text-xs text-base-content/60">{r.email}</span> : null}
+                <span className={`bn rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_CLS[r.status] ?? 'bg-base-200 text-base-content/70'}`}>
                   {STATUS_OPTIONS.find((s) => s.value === r.status)?.label ?? r.status}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-base-content/60">
                 #{r.id} · টোকেন{' '}
-                <Link href={`/track?token=${encodeURIComponent(r.token)}`} className="font-mono text-teal-700 hover:underline">
+                <Link href={`/track?token=${encodeURIComponent(r.token)}`} className="font-mono text-primary hover:underline">
                   {r.token}
                 </Link>
                 {r.service_bn ? <span className="bn"> · সেবা: {r.service_bn}</span> : null}
                 {' '}· {r.created_at.replace('T', ' ').slice(0, 16)} UTC · IP {r.ip || '—'}
               </p>
-              {r.message ? <p className="bn mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{r.message}</p> : null}
+              {r.message ? <p className="bn mt-2 whitespace-pre-line rounded-lg bg-base-200 px-3 py-2 text-sm text-base-content/80">{r.message}</p> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {r.customer_id ? (
-                <Link href={`/admin/customers/${r.customer_id}`} className="rounded-lg border border-teal-700 px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-50">
+                <Link href={`/admin/customers/${r.customer_id}`} className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10">
                   গ্রাহক {r.customer_code ?? `#${r.customer_id}`}
                 </Link>
               ) : canWrite ? (
-                <button
+                <ActionButton
                   type="button"
                   disabled={busyId === r.id}
                   onClick={() => update(r.id, { createCustomer: true, status: 'CONVERTED' }, 'গ্রাহক তৈরি হয়েছে')}
-                  className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+                  className="btn btn-primary btn-sm"
                 >
                   গ্রাহকে রূপান্তর করুন
-                </button>
+                </ActionButton>
               ) : null}
               {canWrite ? (
-                <select
+                <Select
                   value={r.status}
                   disabled={busyId === r.id}
                   onChange={(e) => update(r.id, { status: e.target.value }, 'স্ট্যাটাস আপডেট হয়েছে।')}
-                  className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                  className="rounded-lg border border-base-300 bg-base-100 px-2 py-1.5 text-xs"
                   aria-label={`স্ট্যাটাস বদলান #${r.id}`}
                 >
                   {STATUS_OPTIONS.map((s) => (
                     <option key={s.value} value={s.value}>{s.label}</option>
                   ))}
-                </select>
+                </Select>
               ) : null}
             </div>
           </div>
@@ -127,8 +129,8 @@ export default function RequestsManager({
               role="status"
               className={`mt-2 rounded-lg border px-3 py-1.5 text-xs ${
                 messages[r.id].kind === 'ok'
-                  ? 'border-green-200 bg-green-50 text-green-800'
-                  : 'border-red-200 bg-red-50 text-red-700'
+                  ? 'border-success/40 bg-success/10 text-success'
+                  : 'border-error/40 bg-error/10 text-error'
               }`}
             >
               {messages[r.id].text}
