@@ -5,6 +5,7 @@ import { getGoogleConfig, GOOGLE_SETTING_KEYS } from '@/lib/settings';
 import AuthSettingsForm, { type AuthSettingsInitial } from './AuthSettingsForm';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'গুগল লগইন — অ্যাডমিন' };
 
 export default async function AuthSettingsPage() {
   await requirePageAuth('settings:manage', { nextPath: '/admin/settings/auth' });
